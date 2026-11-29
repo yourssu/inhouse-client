@@ -781,6 +781,9 @@ importers:
 
   packages/exterior:
     dependencies:
+      '@yourssu-inhouse/auth':
+        specifier: workspace:*
+        version: link:../auth
       '@yourssu-inhouse/inhouse-utils':
         specifier: workspace:*
         version: link:../inhouse-utils

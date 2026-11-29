@@ -37,47 +37,51 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getReadAllByApplicantIdUrl = (applicantId: number) => {
+export const getReadAllDocumentCommentsUrl = (applicantId: number) => {
   return `/applicants/${applicantId}/documents/comments`;
 };
 
 /**
  * @summary 인라인 코멘트 조회
  */
-export const readAllByApplicantId = (
+export const readAllDocumentComments = (
   applicantId: number,
   options?: Parameters<typeof generatedRequest>[1],
 ) => {
-  return generatedRequest<ReadDocumentCommentResponse[]>(getReadAllByApplicantIdUrl(applicantId), {
-    ...options,
-    method: 'GET',
+  return generatedRequest<ReadDocumentCommentResponse[]>(
+    getReadAllDocumentCommentsUrl(applicantId),
+    {
+      ...options,
+      method: 'GET',
 
-    schema: zod.array(ReadDocumentCommentResponse),
-  });
+      schema: zod.array(ReadDocumentCommentResponse),
+    },
+  );
 };
 
-const getReadAllByApplicantIdQueryKey = (applicantId: number) => {
+const getReadAllDocumentCommentsQueryKey = (applicantId: number) => {
   return [`/applicants/${applicantId}/documents/comments`] as const;
 };
 
-export const getReadAllByApplicantIdSuspenseQueryOptions = <
-  TData = Awaited<ReturnType<typeof readAllByApplicantId>>,
+export const getReadAllDocumentCommentsSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof readAllDocumentComments>>,
   TError = unknown,
 >(
   applicantId: number,
   options?: {
     query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllByApplicantId>>, TError, TData>
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllDocumentComments>>, TError, TData>
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getReadAllByApplicantIdQueryKey(applicantId);
+  const queryKey = queryOptions?.queryKey ?? getReadAllDocumentCommentsQueryKey(applicantId);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof readAllByApplicantId>>> = ({ signal }) =>
-    readAllByApplicantId(applicantId, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof readAllDocumentComments>>> = ({
+    signal,
+  }) => readAllDocumentComments(applicantId, { signal, ...requestOptions });
 
   const customOptions = commentQueryOptions(
     { queryKey, queryFn, ...queryOptions },
@@ -85,51 +89,51 @@ export const getReadAllByApplicantIdSuspenseQueryOptions = <
   );
 
   return customOptions as UseSuspenseQueryOptions<
-    Awaited<ReturnType<typeof readAllByApplicantId>>,
+    Awaited<ReturnType<typeof readAllDocumentComments>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> };
 };
 
-export type ReadAllByApplicantIdSuspenseQueryResult = NonNullable<
-  Awaited<ReturnType<typeof readAllByApplicantId>>
+export type ReadAllDocumentCommentsSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof readAllDocumentComments>>
 >;
-export type ReadAllByApplicantIdSuspenseQueryError = unknown;
+export type ReadAllDocumentCommentsSuspenseQueryError = unknown;
 
-export function useReadAllByApplicantIdSuspense<
-  TData = Awaited<ReturnType<typeof readAllByApplicantId>>,
+export function useReadAllDocumentCommentsSuspense<
+  TData = Awaited<ReturnType<typeof readAllDocumentComments>>,
   TError = unknown,
 >(
   applicantId: number,
   options: {
     query: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllByApplicantId>>, TError, TData>
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllDocumentComments>>, TError, TData>
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
   queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useReadAllByApplicantIdSuspense<
-  TData = Awaited<ReturnType<typeof readAllByApplicantId>>,
+export function useReadAllDocumentCommentsSuspense<
+  TData = Awaited<ReturnType<typeof readAllDocumentComments>>,
   TError = unknown,
 >(
   applicantId: number,
   options?: {
     query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllByApplicantId>>, TError, TData>
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllDocumentComments>>, TError, TData>
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
   queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useReadAllByApplicantIdSuspense<
-  TData = Awaited<ReturnType<typeof readAllByApplicantId>>,
+export function useReadAllDocumentCommentsSuspense<
+  TData = Awaited<ReturnType<typeof readAllDocumentComments>>,
   TError = unknown,
 >(
   applicantId: number,
   options?: {
     query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllByApplicantId>>, TError, TData>
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllDocumentComments>>, TError, TData>
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
@@ -139,20 +143,20 @@ export function useReadAllByApplicantIdSuspense<
  * @summary 인라인 코멘트 조회
  */
 
-export function useReadAllByApplicantIdSuspense<
-  TData = Awaited<ReturnType<typeof readAllByApplicantId>>,
+export function useReadAllDocumentCommentsSuspense<
+  TData = Awaited<ReturnType<typeof readAllDocumentComments>>,
   TError = unknown,
 >(
   applicantId: number,
   options?: {
     query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllByApplicantId>>, TError, TData>
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof readAllDocumentComments>>, TError, TData>
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
   queryClient?: QueryClient,
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getReadAllByApplicantIdSuspenseQueryOptions(applicantId, options);
+  const queryOptions = getReadAllDocumentCommentsSuspenseQueryOptions(applicantId, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
@@ -162,14 +166,14 @@ export function useReadAllByApplicantIdSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreate3Url = (applicantId: number) => {
+export const getCreateDocumentCommentUrl = (applicantId: number) => {
   return `/applicants/${applicantId}/documents/comments`;
 };
 
 /**
  * @summary 인라인 코멘트 작성
  */
-export const create3 = (
+export const createDocumentComment = (
   applicantId: number,
   createDocumentCommentRequest: CreateDocumentCommentRequest,
   options?: Parameters<typeof generatedRequest>[1],
@@ -193,7 +197,7 @@ export const create3 = (
     }
     return headers;
   };
-  return generatedRequest<unknown>(getCreate3Url(applicantId), {
+  return generatedRequest<unknown>(getCreateDocumentCommentUrl(applicantId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
@@ -201,23 +205,26 @@ export const create3 = (
   });
 };
 
-export const getCreate3MutationKey = () => ['create3'] as const;
+export const getCreateDocumentCommentMutationKey = () => ['createDocumentComment'] as const;
 
-export const getCreate3MutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getCreateDocumentCommentMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof create3>>,
+    Awaited<ReturnType<typeof createDocumentComment>>,
     TError,
-    Create3MutationVariables,
+    CreateDocumentCommentMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof generatedRequest>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof create3>>,
+  Awaited<ReturnType<typeof createDocumentComment>>,
   TError,
-  Create3MutationVariables,
+  CreateDocumentCommentMutationVariables,
   TContext
 > => {
-  const mutationKey = getCreate3MutationKey();
+  const mutationKey = getCreateDocumentCommentMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -225,41 +232,46 @@ export const getCreate3MutationOptions = <TError = unknown, TContext = unknown>(
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof create3>>,
-    Create3MutationVariables
+    Awaited<ReturnType<typeof createDocumentComment>>,
+    CreateDocumentCommentMutationVariables
   > = (props) => {
     const { applicantId, data } = props ?? {};
 
-    return create3(applicantId, data, requestOptions);
+    return createDocumentComment(applicantId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type Create3MutationResult = NonNullable<Awaited<ReturnType<typeof create3>>>;
-export type Create3MutationBody = CreateDocumentCommentRequest;
-export type Create3MutationError = unknown;
-export type Create3MutationVariables = { applicantId: number; data: CreateDocumentCommentRequest };
+export type CreateDocumentCommentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createDocumentComment>>
+>;
+export type CreateDocumentCommentMutationBody = CreateDocumentCommentRequest;
+export type CreateDocumentCommentMutationError = unknown;
+export type CreateDocumentCommentMutationVariables = {
+  applicantId: number;
+  data: CreateDocumentCommentRequest;
+};
 
 /**
  * @summary 인라인 코멘트 작성
  */
-export const useCreate3 = <TError = unknown, TContext = unknown>(
+export const useCreateDocumentComment = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof create3>>,
+      Awaited<ReturnType<typeof createDocumentComment>>,
       TError,
-      Create3MutationVariables,
+      CreateDocumentCommentMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof generatedRequest>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof create3>>,
+  Awaited<ReturnType<typeof createDocumentComment>>,
   TError,
-  Create3MutationVariables,
+  CreateDocumentCommentMutationVariables,
   TContext
 > => {
-  return useMutation(getCreate3MutationOptions(options), queryClient);
+  return useMutation(getCreateDocumentCommentMutationOptions(options), queryClient);
 };

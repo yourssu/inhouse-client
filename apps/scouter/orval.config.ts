@@ -7,7 +7,8 @@ export default defineConfig({
     input: {
       // 명세 갱신과 코드 생성을 분리하기 위해 저장된 명세를 사용합니다.
       target: './schema.json',
-      filters: { tags: ['서류 코멘트'] },
+      // 아래 경로의 참조 모델만 생성하고, 태그 이름 변경은 허용합니다.
+      filters: { tags: [/.*/] },
       override: {
         transformer: (schema) => {
           const comments = schema.paths?.[commentsPath];
@@ -64,7 +65,7 @@ export default defineConfig({
         includeZodSchemaInArguments: true,
         query: { version: 5 },
         operations: {
-          readAllByApplicantId: {
+          readAllDocumentComments: {
             query: {
               useQuery: false,
               useSuspenseQuery: true,
@@ -77,7 +78,7 @@ export default defineConfig({
               },
             },
           },
-          create_3: {
+          createDocumentComment: {
             query: { useQuery: false, useMutation: true },
             // 코멘트 등록의 JSON 본문 검사만 생성합니다.
             transformer: (operation) => {

@@ -9,8 +9,8 @@ import {
   getPartDocumentsRubrics,
 } from '@/apis/documents';
 
-export { commentsQueryKey } from './commentsQueryOptions';
-export { getReadAllByApplicantIdSuspenseQueryOptions as applicantDocumentCommentsOption } from '@/apis/documents/generated/comments.gen';
+export { commentsQueryKey, createCommentMutationKey } from './commentsQueryOptions';
+export { getReadAllDocumentCommentsSuspenseQueryOptions as applicantDocumentCommentsOption } from '@/apis/documents/generated/comments.gen';
 
 const qk = createQueryKeyNamespace('scouter');
 

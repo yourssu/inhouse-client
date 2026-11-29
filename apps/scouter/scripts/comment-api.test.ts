@@ -20,7 +20,7 @@ mock.module(new URL('../src/apis/api.ts', import.meta.url), {
   namedExports: { api },
 });
 const { patchApplicantDocumentComment } = await import('../src/apis/documents/index');
-const { create3, readAllByApplicantId } =
+const { createDocumentComment, readAllDocumentComments } =
   await import('../src/apis/documents/generated/comments.gen');
 const { applicantDocumentCommentsOption, commentsQueryKey } =
   await import('../src/apis/documents/query');
@@ -40,22 +40,26 @@ beforeEach(() => {
   };
 });
 
-test('조회: 날짜 생략을 허용하고 부모 ID 생략을 null로 변환한다', async () => {
-  respond = () => Response.json([comment]);
+test('조회: 날짜 생략을 허용하고 부모 ID의 생략과 null을 동일하게 처리한다', async () => {
+  const root = { ...comment, commentId: 8, parentCommentId: null };
+  respond = () => Response.json([comment, root]);
 
-  assert.deepEqual(await readAllByApplicantId(11), [{ ...comment, parentCommentId: null }]);
+  assert.deepEqual(await readAllDocumentComments(11), [
+    { ...comment, parentCommentId: null },
+    root,
+  ]);
 });
 
 test('조회: 잘못된 응답은 화면에 전달하지 않는다', async () => {
   respond = () => Response.json([{ ...comment, content: 12 }]);
-  await assert.rejects(readAllByApplicantId(11), ZodError);
+  await assert.rejects(readAllDocumentComments(11), ZodError);
 });
 
 test('등록: 답글 정보를 전송하고 본문 없는 201 응답을 성공으로 처리한다', async () => {
   respond = () => new Response(null, { status: 201 });
   const data = { content: '새 코멘트', sectionId: 2, parentCommentId: 7 };
 
-  assert.equal(await create3(11, data), undefined);
+  assert.equal(await createDocumentComment(11, data), undefined);
   assert.equal(requests.length, 1);
   assert.equal(requests[0].method, 'POST');
   assert.equal(requests[0].url, 'https://scouter.test/applicants/11/documents/comments');
@@ -63,7 +67,10 @@ test('등록: 답글 정보를 전송하고 본문 없는 201 응답을 성공�
 });
 
 test('등록: 빈 내용은 요청 전에 차단한다', async () => {
-  await assert.rejects(async () => create3(11, { content: '', sectionId: 2 }), ZodError);
+  await assert.rejects(
+    async () => createDocumentComment(11, { content: '', sectionId: 2 }),
+    ZodError,
+  );
   assert.equal(requests.length, 0);
 });
 

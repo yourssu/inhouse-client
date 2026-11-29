@@ -144,14 +144,8 @@ export type CommentAuthorType = z.infer<typeof CommentAuthorSchema>;
 export type UpdateCommentRequestType = z.infer<typeof UpdateCommentRequestSchema>;
 
 // 기존 사용처의 이름도 같은 스키마와 타입으로 연결합니다.
-export {
-  ReadDocumentCommentResponse as CommentSchema,
-  CreateDocumentCommentRequest as CreateCommentRequestSchema,
-};
-export type {
-  ReadDocumentCommentResponse as CommentType,
-  CreateDocumentCommentRequest as CreateCommentRequestType,
-};
+export { ReadDocumentCommentResponse as CommentSchema };
+export type { ReadDocumentCommentResponse as CommentType };
 
 export const PartDocumentRubricSchema = z.object({
   sectionId: z.number(),
