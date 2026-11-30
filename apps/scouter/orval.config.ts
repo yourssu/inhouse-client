@@ -69,7 +69,6 @@ export default defineConfig({
             query: {
               useQuery: false,
               useSuspenseQuery: true,
-              useMutation: false,
               shouldExportKeys: false,
               queryOptions: {
                 path: './src/apis/documents/commentsQueryOptions.ts',
@@ -79,8 +78,7 @@ export default defineConfig({
             },
           },
           createDocumentComment: {
-            query: { useQuery: false, useMutation: true },
-            // 코멘트 등록의 JSON 본문 검사만 생성합니다.
+            // 등록 함수가 요청을 보내기 전에 생성된 스키마로 본문을 검사하도록 합니다.
             transformer: (operation) => {
               const { body } = operation;
               return {
