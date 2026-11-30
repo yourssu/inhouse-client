@@ -2,7 +2,6 @@ import z from 'zod/v4';
 
 import {
   ReadDocumentCommentResponse as GeneratedCommentResponse,
-  CreateDocumentCommentRequest as GeneratedCreateCommentRequest,
   ReadDocumentCommentAuthorResponse,
 } from '@/apis/documents/generated/comments.schema.gen';
 
@@ -112,7 +111,7 @@ export type DocumentEvaluatorStatusValue = z.infer<typeof DocumentEvaluatorStatu
 export type DocumentEvaluatorStatus = z.infer<typeof DocumentEvaluatorStatusSchema>;
 export type DocumentEvaluatorStatuses = z.infer<typeof DocumentEvaluatorStatusesSchema>;
 
-// 호환 규칙: 자동 생성 도입과 기존 검증 정책 변경을 분리합니다.
+// 조회와 수정은 같은 스키마로 기존 코멘트 응답을 읽습니다.
 export const CommentAuthorSchema = ReadDocumentCommentAuthorResponse.extend({
   userId: z.number(),
 });
@@ -130,11 +129,7 @@ export const ReadDocumentCommentResponse = GeneratedCommentResponse.extend({
 });
 export type ReadDocumentCommentResponse = z.infer<typeof ReadDocumentCommentResponse>;
 
-export const CreateDocumentCommentRequest = GeneratedCreateCommentRequest.extend({
-  parentCommentId: z.number().optional(),
-  sectionId: z.number(),
-});
-export type CreateDocumentCommentRequest = z.infer<typeof CreateDocumentCommentRequest>;
+export { CreateDocumentCommentRequest } from '@/apis/documents/generated/comments.schema.gen';
 
 export const UpdateCommentRequestSchema = z.object({
   content: z.string().min(1),
