@@ -26,7 +26,7 @@ export const Route = createFileRoute('/oauth/callback/google')({
     try {
       await context.auth.login(search.code);
     } catch {
-      throw redirect({ to: '/signin', replace: true });
+      throw redirect({ to: '/signin', replace: true, search: { error: 'login_failed' } });
     }
     throw redirect({ to: '/', replace: true });
   },

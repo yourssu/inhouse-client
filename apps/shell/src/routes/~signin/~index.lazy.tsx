@@ -1,6 +1,7 @@
-import { createLazyFileRoute } from '@tanstack/react-router';
-import { Button, useTheme } from '@yourssu-inhouse/interior';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
+import { Button, useTheme, useToast } from '@yourssu-inhouse/interior';
 import { images } from '@yourssu-inhouse/resources';
+import { useEffect, useRef } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 
 import { AdaptiveLogo } from '@/components';
@@ -8,6 +9,19 @@ import { config } from '@/config';
 
 const Signin = () => {
   const { theme } = useTheme();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const { error } = Route.useSearch();
+  const isLoginErrorShownRef = useRef(false);
+
+  useEffect(() => {
+    if (!error || isLoginErrorShownRef.current) {
+      return;
+    }
+    isLoginErrorShownRef.current = true;
+    toast.error('로그인하지 못했어요. 다시 시도해주세요.');
+    navigate({ to: '/signin', replace: true, search: {} });
+  }, [error, navigate, toast]);
 
   const login = () => window.location.assign(config.googleOAuthURL);
 
