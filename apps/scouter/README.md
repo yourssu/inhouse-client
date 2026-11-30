@@ -4,7 +4,7 @@
 
 ## API 코드 생성
 
-Orval 8.41.0은 저장된 OpenAPI 명세로 코멘트 조회·등록의 Zod 4 스키마, 타입, 요청 함수, TanStack Query 옵션과 훅을 생성합니다.
+Orval은 저장된 OpenAPI 명세로 코멘트 조회·등록의 Zod 4 스키마, 타입, 요청 함수, TanStack Query 옵션과 훅을 생성합니다.
 화면에서는 생성된 옵션을 사용하고, 지원자별 캐시 키와 등록 후 목록 갱신·알림은 스카우터에서 관리합니다.
 
 ### 코드 읽는 순서
@@ -17,7 +17,7 @@ Orval 8.41.0은 저장된 OpenAPI 명세로 코멘트 조회·등록의 Zod 4 �
 | `src/apis/generatedRequest.ts`               | 생성된 요청을 인증 클라이언트에 전달하고 조회 결과를 검사    |
 | `src/apis/documents/commentsQueryOptions.ts` | 생성된 조회와 등록 후 갱신에 같은 지원자별 캐시 키를 사용    |
 
-인증과 요청 전송은 기존 `api`가 담당합니다. 사용자 정의 요청 함수(`generatedRequest`)를 쓰면 Orval이 응답을 직접 검사하지 않으므로, 이 함수가 생성 코드에서 받은 스키마로 조회 결과를 검사합니다. 등록 성공 응답(`201`)은 본문이 없어 JSON으로 읽지 않습니다.
+인증과 요청 전송은 기존 `api`가 담당합니다. Orval은 조회 응답 스키마를 [generatedRequest](src/apis/generatedRequest.ts)에 넘기고, 이 함수가 `schema.parse`로 응답을 검사합니다. 응답 형식이 다르면 [기존 오류 처리](src/utils/error.ts)에서 사용하는 `ZodError`가 발생합니다. 등록 성공 응답(`201`)에는 본문이 없어 JSON을 읽지 않습니다.
 
 ### 실행
 
@@ -50,8 +50,7 @@ pnpm --filter @yourssu-inhouse/scouter check:format
 pnpm --filter @yourssu-inhouse/scouter test:api
 ```
 
-API 테스트는 기존 tsx와 Node 내장 테스트로 실행하며 모듈 mock에 experimental 플래그를 사용합니다.
-모의 응답으로 조회·수정의 응답 호환성, 잘못된 조회 결과 거부, 빈 댓글 차단, 답글 전송과 본문 없는 등록 성공을 확인합니다. 조회와 등록 후 갱신이 같은 지원자별 캐시 키를 사용하는지도 확인합니다.
+[API 테스트](scripts/comment-api.test.ts)는 모의 응답으로 기존 화면과 생성 코드의 연결을 확인합니다. 조회와 수정이 같은 응답 스키마를 사용하므로, 부모 ID가 생략된 응답을 두 경로 모두에서 읽을 수 있어야 합니다. 등록에서는 빈 댓글을 전송 전에 막는지, 답글의 부모 ID를 보내고 본문 없는 `201`을 처리하는지 확인합니다.
 
 반복 생성은 변경 없는 생성 파일에서 `api:generate`를 다시 실행한 뒤
 `git diff --exit-code -- apps/scouter/src/apis/documents/generated`로 확인합니다.
