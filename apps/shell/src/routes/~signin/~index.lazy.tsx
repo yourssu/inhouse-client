@@ -7,11 +7,13 @@ import { FcGoogle } from 'react-icons/fc';
 import { AdaptiveLogo } from '@/components';
 import { config } from '@/config';
 
+import type { LoginError } from './loginError';
+
 const Signin = () => {
   const { theme } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
-  const { error } = Route.useSearch();
+  const { error }: { error?: LoginError } = Route.useSearch();
   const isLoginErrorShownRef = useRef(false);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ const Signin = () => {
       return;
     }
     isLoginErrorShownRef.current = true;
-    toast.error('로그인하지 못했어요. 다시 시도해주세요.');
+    toast.error(loginErrorMessages[error]);
     navigate({ to: '/signin', replace: true, search: {} });
   }, [error, navigate, toast]);
 
@@ -55,6 +57,12 @@ const Signin = () => {
       </div>
     </div>
   );
+};
+
+const loginErrorMessages: Record<LoginError, string> = {
+  email_conflict: '이미 다른 방식으로 가입된 이메일이에요. 운영진에게 문의해주세요.',
+  login_failed: '로그인하지 못했어요. 다시 시도해주세요.',
+  not_member: '등록되지 않은 계정이에요. 운영진에게 문의해주세요.',
 };
 
 const guideAssets = {
