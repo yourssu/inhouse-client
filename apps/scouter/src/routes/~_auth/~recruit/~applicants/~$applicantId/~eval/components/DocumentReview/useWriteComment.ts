@@ -3,7 +3,7 @@ import { type KeyboardEvent, useState } from 'react';
 
 import type { CommentType } from '@/apis/documents/schema';
 
-import { postApplicantDocumentComment } from '@/apis/documents';
+import { getCreateDocumentCommentMutationOptions } from '@/apis/documents/generated/comments.gen';
 import { commentsQueryKey, createCommentMutationKey } from '@/apis/documents/query';
 import { meOption } from '@/apis/members/query';
 import { useToastedMutation } from '@/hooks/useToastedMutation';
@@ -35,8 +35,8 @@ export const useWriteComment = ({
   const isContentEmpty = trimmedContent === '';
 
   const { isPending: isWritePending, mutateWithToast: writeCommentWithToast } = useToastedMutation({
+    ...getCreateDocumentCommentMutationOptions<unknown, CommentType>(),
     mutationKey: createCommentMutationKey(applicantId),
-    mutationFn: postApplicantDocumentComment,
     successText: '코멘트를 작성했어요.',
     onMutate: ({ data }): CommentType => {
       // 서버 ID와 구분해 조회로 확정되기 전의 수정·삭제·답글을 막는다.

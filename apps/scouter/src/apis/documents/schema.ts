@@ -1,5 +1,10 @@
 import z from 'zod/v4';
 
+import {
+  ReadDocumentCommentResponse as GeneratedCommentResponse,
+  ReadDocumentCommentAuthorResponse,
+} from '@/apis/documents/generated/comments.schema.gen';
+
 const documentResults = ['PENDING', 'DOCUMENT_PASS', 'DOCUMENT_FAIL'] as const;
 const DocumentResultSchema = z.enum(documentResults);
 
@@ -106,39 +111,36 @@ export type DocumentEvaluatorStatusValue = z.infer<typeof DocumentEvaluatorStatu
 export type DocumentEvaluatorStatus = z.infer<typeof DocumentEvaluatorStatusSchema>;
 export type DocumentEvaluatorStatuses = z.infer<typeof DocumentEvaluatorStatusesSchema>;
 
-export const CommentAuthorSchema = z.object({
-  nickname: z.string(),
-  part: z.string(),
+// 조회와 수정은 같은 스키마로 기존 코멘트 응답을 읽습니다.
+export const CommentAuthorSchema = ReadDocumentCommentAuthorResponse.extend({
   userId: z.number(),
 });
 
-export const CommentSchema = z.object({
+export const ReadDocumentCommentResponse = GeneratedCommentResponse.extend({
   author: CommentAuthorSchema,
   commentId: z.number(),
-  content: z.string(),
+  // 기존처럼 작성 시각 생략을 허용하며, 날짜는 UTC 형식으로 검증합니다.
   createdAt: z.iso.datetime().optional(),
-  isEdited: z.boolean(),
   parentCommentId: z
     .number()
     .nullish()
     .transform((parentCommentId) => parentCommentId ?? null),
   sectionId: z.number(),
 });
+export type ReadDocumentCommentResponse = z.infer<typeof ReadDocumentCommentResponse>;
 
-export const CreateCommentRequestSchema = z.object({
-  content: z.string().min(1),
-  parentCommentId: z.number().optional(),
-  sectionId: z.number(),
-});
+export { CreateDocumentCommentRequest } from '@/apis/documents/generated/comments.schema.gen';
 
 export const UpdateCommentRequestSchema = z.object({
   content: z.string().min(1),
 });
 
 export type CommentAuthorType = z.infer<typeof CommentAuthorSchema>;
-export type CommentType = z.infer<typeof CommentSchema>;
-export type CreateCommentRequestType = z.infer<typeof CreateCommentRequestSchema>;
 export type UpdateCommentRequestType = z.infer<typeof UpdateCommentRequestSchema>;
+
+// 기존 사용처의 이름도 같은 스키마와 타입으로 연결합니다.
+export { ReadDocumentCommentResponse as CommentSchema };
+export type { ReadDocumentCommentResponse as CommentType };
 
 export const PartDocumentRubricSchema = z.object({
   sectionId: z.number(),
