@@ -4,7 +4,7 @@ import { api } from '@/apis/api';
 
 type GeneratedRequestOptions<T> = RequestInit & { schema?: z.ZodType<T> };
 
-// 조회 결과와 본문 없는 등록 응답의 반환형을 구분합니다.
+// api가 인증과 요청 전송을 맡고, generatedRequest는 Orval이 넘긴 스키마로 응답을 검사합니다.
 export function generatedRequest<T>(
   url: string,
   options: GeneratedRequestOptions<T> & { schema: z.ZodType<T> },
