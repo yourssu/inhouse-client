@@ -1,5 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { isKyHTTPError } from '@yourssu-inhouse/inhouse-utils/ky';
 import { z } from 'zod/v4';
+
+import type { LoginError } from '@/routes/~signin/loginError';
 
 const GoogleOAuthPending = () => (
   <div
@@ -25,11 +28,26 @@ export const Route = createFileRoute('/oauth/callback/google')({
 
     try {
       await context.auth.login(search.code);
-    } catch {
-      throw redirect({ to: '/signin', replace: true });
+    } catch (e) {
+      throw redirect({ to: '/signin', replace: true, search: { error: toLoginError(e) } });
     }
     throw redirect({ to: '/', replace: true });
   },
   pendingMs: 0,
   pendingComponent: GoogleOAuthPending,
 });
+
+const toLoginError = (e: unknown): LoginError => {
+  if (!isKyHTTPError(e)) {
+    return 'login_failed';
+  }
+
+  switch (e.response.status) {
+    case 401:
+      return 'not_member';
+    case 409:
+      return 'email_conflict';
+    default:
+      return 'login_failed';
+  }
+};
