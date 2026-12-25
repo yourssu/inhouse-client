@@ -115,11 +115,11 @@ export type DocumentEvaluatorStatuses = z.infer<typeof DocumentEvaluatorStatuses
 
 export const CommentAuthorSchema = ReadDocumentCommentAuthorResponse;
 
-// 부모가 없는 코멘트는 화면에서 null로 다룹니다.
+// 부모가 없는 코멘트는 화면에서 null로 다루고, 낙관적 코멘트를 다시 parse할 수 있도록 입력에서도 null을 허용합니다.
 export const CommentSchema = ReadDocumentCommentResponse.extend({
-  parentCommentId: ReadDocumentCommentResponse.shape.parentCommentId.transform(
-    (parentCommentId) => parentCommentId ?? null,
-  ),
+  parentCommentId: ReadDocumentCommentResponse.shape.parentCommentId
+    .nullable()
+    .transform((parentCommentId) => parentCommentId ?? null),
 });
 
 export const CreateCommentRequestSchema = CreateDocumentCommentRequest;

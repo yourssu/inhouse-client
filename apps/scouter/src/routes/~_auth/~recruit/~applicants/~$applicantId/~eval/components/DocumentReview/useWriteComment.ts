@@ -43,6 +43,7 @@ export const useWriteComment = ({
       return {
         ...data,
         commentId: -Date.now(),
+        createdAt: new Date().toISOString(),
         author: {
           nickname: me.nickname.split('(')[0].trim(),
           part: me.parts.map(({ part }) => part).join(', '),
