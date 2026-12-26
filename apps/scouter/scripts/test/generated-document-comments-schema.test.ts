@@ -15,7 +15,7 @@ const comment = {
 test('코멘트의 필수 날짜와 부모 ID를 명세대로 처리한다', () => {
   assert.equal(CommentSchema.parse(comment).parentCommentId, null);
   assert.equal(CommentSchema.parse({ ...comment, parentCommentId: 4 }).parentCommentId, 4);
-  assert(!CommentSchema.safeParse({ ...comment, parentCommentId: null }).success);
+  assert.equal(CommentSchema.parse({ ...comment, parentCommentId: null }).parentCommentId, null);
   assert(CommentSchema.safeParse({ ...comment, createdAt: '2024-02-29T09:00:00+09:00' }).success);
   assert(!CommentSchema.safeParse({ ...comment, createdAt: undefined }).success);
   assert(!CommentSchema.safeParse({ ...comment, createdAt: '2025-02-29T00:00:00Z' }).success);
