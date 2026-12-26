@@ -13,6 +13,7 @@ import { partsOption } from '@/apis/parts/query';
 import { usePaginatedItems } from '@/hooks/usePaginatedItems';
 import { useSearchState } from '@/hooks/useSearchState';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
+import { ApplicantActionButton } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantActionButton';
 import {
   type ApplicantTabNameType,
   applicantTabs,
@@ -152,7 +153,15 @@ export const ApplicantsTable = ({
                   {statusLabels[reviewStatus]}
                 </span>
               </Table.Cell>
-              <Table.Cell />
+              <Table.Cell>
+                <ApplicantActionButton
+                  applicant={applicant}
+                  hasAssignment={parts.some(
+                    (part) => part.partId === applicant.partId && part.hasAssignment,
+                  )}
+                  recruitmentStep={tab}
+                />
+              </Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>
