@@ -946,7 +946,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "조회 성공",
             "content": {
               "*/*": {
                 "schema": {
@@ -954,13 +954,36 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "- Bad Request: templateId가 숫자가 아님",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "템플릿을 찾을 수 없음 (응답 본문 없음)"
           }
         }
       },
       "put": {
         "tags": ["메일"],
         "summary": "메일 템플릿 수정",
-        "description": "특정 메일 템플릿을 수정합니다. 전체 메일 템플릿의 내용을 보내야 합니다.\n\n**변수 규칙:**\n- 모든 변수 키는 `var-{UUID}` 형식이어야 합니다 (예: `var-550e8400-e29b-41d4-a716-446655440000`)",
+        "description": "특정 메일 템플릿을 수정합니다. 전체 메일 템플릿의 내용을 보내야 합니다.\n\n변수 규칙:\n- 모든 변수 키는 `var-{UUID}` 형식이어야 합니다 (예: `var-550e8400-e29b-41d4-a716-446655440000`)",
         "operationId": "update",
         "parameters": [
           {
@@ -985,11 +1008,41 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "수정 성공",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateMailTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- Bad Request: templateId가 숫자가 아님\n- Request-Validation-Fail: 요청 본문 형식 오류(지원하지 않는 변수 타입 포함), title/subject/bodyHtml 공백, bodyHtml 100000자 초과, APPLICANT 변수의 attributeKey 누락\n- Template-Validation-Fail: 변수 키 형식 오류, 중복된 변수 키, 선언되지 않은 플레이스홀더, 사용되지 않는 변수, 유효하지 않은 attributeKey\n- MailFile-004: 첨부파일 용도가 아닌 파일\n- Database-Constraint-Violation: title, subject, 변수 displayName 등이 컬럼 길이(255자)를 초과",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- 템플릿을 찾을 수 없음 (응답 본문 없음)\n- MailFile-001: 첨부파일을 찾을 수 없거나 삭제됨",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
               }
             }
@@ -1014,12 +1067,31 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content",
+            "description": "삭제 성공",
             "content": {}
           },
+          "400": {
+            "description": "- Bad Request: templateId가 숫자가 아님",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Not Found - 템플릿을 찾을 수 없음",
-            "content": {}
+            "description": "템플릿을 찾을 수 없음 (응답 본문 없음)"
           }
         }
       }
@@ -1756,6 +1828,43 @@
         }
       }
     },
+    "/applicants/{applicantId}/interviews/completion": {
+      "post": {
+        "tags": ["리크루팅 지원자"],
+        "summary": "면접 종료",
+        "description": "지원자의 면접 진행을 완료 처리합니다. 이미 종료된 면접은 다시 호출해도 성공합니다.",
+        "operationId": "completeInterview",
+        "parameters": [
+          {
+            "name": "applicantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "종료 처리 성공",
+            "content": {}
+          },
+          "400": {
+            "description": "면접 단계의 지원자가 아님",
+            "content": {}
+          },
+          "403": {
+            "description": "해당 지원자의 정보를 수정할 권한이 없음",
+            "content": {}
+          },
+          "404": {
+            "description": "지원자를 찾을 수 없음",
+            "content": {}
+          }
+        }
+      }
+    },
     "/applicants/{applicantId}/interviews/comments": {
       "get": {
         "tags": ["코멘트"],
@@ -2035,11 +2144,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "조회 성공",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseReadMailTemplateSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- Bad Request: page 또는 size가 숫자가 아님\n- Request-Validation-Fail: page가 0 미만, size가 1 미만, sort의 정렬 필드가 비어 있음",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
               }
             }
@@ -2049,7 +2178,7 @@
       "post": {
         "tags": ["메일"],
         "summary": "메일 템플릿 생성",
-        "description": "제목과 양식을 지정해 새로운 메일 템플릿을 생성합니다.\n\n**변수 규칙:**\n- 모든 변수 키는 `var-{UUID}` 형식이어야 합니다 (예: `var-550e8400-e29b-41d4-a716-446655440000`)\n- 메일 본문에서 변수는 `{{var-{UUID}}}` 형식으로 사용합니다\n\n**변수 타입:**\n- **사용자 입력 변수**: PERSON, DATE, LINK, TEXT\n- **자동 채움 변수**: APPLICANT, PARTNAME",
+        "description": "제목과 양식을 지정해 새로운 메일 템플릿을 생성합니다.\n\n변수 규칙:\n- 모든 변수 키는 `var-{UUID}` 형식이어야 합니다 (예: `var-550e8400-e29b-41d4-a716-446655440000`)\n- 메일 본문에서 변수는 `{{var-{UUID}}}` 형식으로 사용합니다\n\n변수 타입:\n- 사용자 입력 변수: PERSON, DATE, TIME, DATETIME, LINK, TEXT\n- 자동 채움 변수: APPLICANT, PARTNAME, INTERVIEW_TIME, INTERVIEW_LOCATION\n\nDATE, TIME, DATETIME의 바인딩 값은 ISO 8601 UTC 문자열로 보내며, 서울 시간으로 표시됩니다. TIME, DATETIME 값이 이 형식이 아니면 예약이 400으로 거절됩니다.\n\nINTERVIEW_TIME은 예약 시점의 면접 시작 일시로, INTERVIEW_LOCATION은 예약 시점의 면접 장소로 채워집니다. 두 변수 중 하나라도 쓰는 템플릿은 면접 일정이 1건이 아닌 수신자가 있으면 예약이 400으로 거절됩니다.\n\n면접 장소가 동방이면 상세 장소와 관계없이 \"학생회관 244호\"로 표시됩니다. 강의실, 비대면, 기타이면 상세 장소로 표시되고, 상세 장소가 비어 있으면 \"강의실\", \"비대면\", \"기타\"로 표시됩니다.",
         "operationId": "create_2",
         "requestBody": {
           "content": {
@@ -2062,12 +2191,42 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "생성 성공",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateMailTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- Request-Validation-Fail: 요청 본문 형식 오류(지원하지 않는 변수 타입 포함), title/subject/bodyHtml 공백, bodyHtml 100000자 초과, APPLICANT 변수의 attributeKey 누락\n- Template-Validation-Fail: 변수 키 형식 오류, 중복된 변수 키, 선언되지 않은 플레이스홀더, 사용되지 않는 변수, 유효하지 않은 attributeKey\n- MailFile-004: 첨부파일 용도가 아닌 파일\n- Database-Constraint-Violation: title, subject, 변수 displayName 등이 컬럼 길이(255자)를 초과",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- MailFile-001: 첨부파일을 찾을 수 없거나 삭제됨",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
               }
             }
@@ -2159,7 +2318,17 @@
             "content": {}
           },
           "400": {
-            "description": "잘못된 요청 (bodyFormat 오류, fileId 검증 실패 등)",
+            "description": "- Request-Validation-Fail: 요청 본문 형식 오류, recipients[].applicantId 누락\n- Template-Validation-Fail: templateId에 해당하는 템플릿이 없음\n- Mail-Rendering-Validation-Fail: 존재하지 않는 지원자, 사용자 입력 변수의 바인딩 누락, 자동 채움 변수에 바인딩을 보냄, TIME/DATETIME 값이 ISO 8601 UTC 문자열이 아님, INTERVIEW_TIME이나 INTERVIEW_LOCATION을 쓰는 템플릿에서 면접 일정이 1건이 아닌 수신자가 있음\n- Database-Constraint-Violation: 변수를 채운 메일 제목 등이 컬럼 길이(255자)를 초과",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "- Auth-001: 유효하지 않거나 로그아웃된 토큰\n- Auth-003: Authorization 헤더 없음\n- Auth-004: 존재하지 않는 유저의 토큰",
             "content": {
               "*/*": {
                 "schema": {
@@ -5753,8 +5922,19 @@
           },
           "type": {
             "type": "string",
-            "description": "변수 타입. PERSON, DATE, LINK, TEXT는 사용자 입력 변수. APPLICANT, PARTNAME은 자동 채움 변수",
-            "enum": ["PERSON", "DATE", "LINK", "TEXT", "APPLICANT", "PARTNAME"],
+            "description": "변수 타입. PERSON, DATE, TIME, DATETIME, LINK, TEXT는 사용자 입력 변수. APPLICANT, PARTNAME, INTERVIEW_TIME, INTERVIEW_LOCATION은 자동 채움 변수",
+            "enum": [
+              "PERSON",
+              "DATE",
+              "TIME",
+              "DATETIME",
+              "LINK",
+              "TEXT",
+              "APPLICANT",
+              "PARTNAME",
+              "INTERVIEW_TIME",
+              "INTERVIEW_LOCATION"
+            ],
             "example": "TEXT"
           },
           "displayName": {
@@ -5774,6 +5954,26 @@
           }
         },
         "required": ["displayName", "key", "perRecipient", "type"]
+      },
+      "ExceptionResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["errorCode", "message", "status", "timestamp"]
       },
       "CreateMailTemplateResponse": {
         "type": "object",
@@ -5862,26 +6062,6 @@
           }
         },
         "required": ["bindings", "email"]
-      },
-      "ExceptionResponse": {
-        "type": "object",
-        "properties": {
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": ["errorCode", "message", "status", "timestamp"]
       },
       "WithdrawalRequest": {
         "type": "object",
@@ -8153,6 +8333,40 @@
           "partId": {
             "type": "integer",
             "format": "int64"
+          },
+          "documentStatus": {
+            "type": "string",
+            "description": "서류 탭 상태. WAITING(평가 대기), IN_PROGRESS(제출된 평가 1건 이상), PASSED(합격), FAILED(불합격)",
+            "enum": ["WAITING", "IN_PROGRESS", "PASSED", "FAILED"]
+          },
+          "assignmentStatus": {
+            "type": "string",
+            "description": "과제 탭 상태. PENDING(결과 대기), PASSED(합격), FAILED(불합격). null 이면 과제 탭에 속하지 않는 지원자",
+            "enum": ["PENDING", "PASSED", "FAILED"]
+          },
+          "interviewStatus": {
+            "type": "string",
+            "description": "면접 탭 상태. BEFORE(면접 종료 전), WAITING(면접 종료 후 평가 대기), IN_PROGRESS(면접 종료 후 제출된 평가 1건 이상), PASSED(합격), FAILED(불합격). null 이면 면접 탭에 속하지 않는 지원자",
+            "enum": ["BEFORE", "WAITING", "IN_PROGRESS", "PASSED", "FAILED"]
+          },
+          "incubatingStatus": {
+            "type": "string",
+            "description": "인큐베이팅 탭 상태. IN_PROGRESS(인큐베이팅 중), FAILED(탈락). null 이면 인큐베이팅 탭에 속하지 않는 지원자",
+            "enum": ["IN_PROGRESS", "FAILED"]
+          },
+          "myDocumentEvaluationStatus": {
+            "type": "string",
+            "description": "조회하는 사용자의 서류 평가 제출 여부. SUBMITTED(제출 완료), NOT_SUBMITTED(미완료)",
+            "enum": ["SUBMITTED", "NOT_SUBMITTED"]
+          },
+          "myInterviewEvaluationStatus": {
+            "type": "string",
+            "description": "조회하는 사용자의 면접 평가 제출 여부. SUBMITTED(제출 완료), NOT_SUBMITTED(미완료)",
+            "enum": ["SUBMITTED", "NOT_SUBMITTED"]
+          },
+          "interviewQuestionnaireReady": {
+            "type": "boolean",
+            "description": "면접 질문지 준비 여부. 개인 질문과 팀 공통(파트) 질문이 모두 있으면 true. interviewStatus 가 BEFORE 일 때 true 면 '면접 진행', false 면 '질문지 설계' 버튼"
           }
         },
         "required": [
@@ -8165,6 +8379,7 @@
           "department",
           "division",
           "email",
+          "interviewQuestionnaireReady",
           "name",
           "part",
           "partId",
@@ -8680,8 +8895,19 @@
           },
           "type": {
             "type": "string",
-            "description": "변수 타입. PERSON, DATE, LINK, TEXT는 사용자 입력 변수. APPLICANT, PARTNAME은 자동 채움 변수",
-            "enum": ["PERSON", "DATE", "LINK", "TEXT", "APPLICANT", "PARTNAME"],
+            "description": "변수 타입. PERSON, DATE, TIME, DATETIME, LINK, TEXT는 사용자 입력 변수. APPLICANT, PARTNAME, INTERVIEW_TIME, INTERVIEW_LOCATION은 자동 채움 변수",
+            "enum": [
+              "PERSON",
+              "DATE",
+              "TIME",
+              "DATETIME",
+              "LINK",
+              "TEXT",
+              "APPLICANT",
+              "PARTNAME",
+              "INTERVIEW_TIME",
+              "INTERVIEW_LOCATION"
+            ],
             "example": "TEXT"
           },
           "displayName": {
