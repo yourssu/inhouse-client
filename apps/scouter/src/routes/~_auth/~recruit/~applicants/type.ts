@@ -21,6 +21,11 @@ const interviewStatusLabels = {
   FAILED: '불합격',
 } satisfies Record<NonNullable<ApplicantType['interviewStatus']>, string>;
 
+const incubatingStatusLabels = {
+  IN_PROGRESS: '진행 중',
+  FAILED: '탈락',
+} satisfies Record<NonNullable<ApplicantType['incubatingStatus']>, string>;
+
 interface ApplicantTab {
   getStatusLabel: (applicant: ApplicantType) => null | string;
   name: string;
@@ -40,6 +45,11 @@ export const applicantTabs = {
     name: '면접',
     getStatusLabel: ({ interviewStatus }) =>
       interviewStatus === null ? null : interviewStatusLabels[interviewStatus],
+  },
+  incubating: {
+    name: '인큐베이팅',
+    getStatusLabel: ({ incubatingStatus }) =>
+      incubatingStatus === null ? null : incubatingStatusLabels[incubatingStatus],
   },
 } as const satisfies Record<string, ApplicantTab>;
 
