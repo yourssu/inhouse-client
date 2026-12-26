@@ -1,27 +1,46 @@
-import { pick } from 'es-toolkit';
+import type { ApplicantType } from '@/apis/applicants/schema';
 
-import type { ApplicantStateType } from '@/apis/applicants/schema';
+const documentStatusLabels = {
+  WAITING: '평가 대기',
+  IN_PROGRESS: '평가 중',
+  PASSED: '합격',
+  FAILED: '불합격',
+} satisfies Record<ApplicantType['documentStatus'], string>;
 
-import { applicantStateKo } from '@/types/applicants';
+const assignmentStatusLabels = {
+  PENDING: '결과 대기',
+  PASSED: '합격',
+  FAILED: '불합격',
+} satisfies Record<NonNullable<ApplicantType['assignmentStatus']>, string>;
 
-export const applicantTabNameKo = {
-  UNDER_REVIEW: '전형 진행 중',
-  ...pick(applicantStateKo, [
-    'DOCUMENT_REJECTED',
-    'ASSIGNMENT_REJECTED',
-    'INTERVIEW_REJECTED',
-    'INCUBATING_REJECTED',
-    'FINAL_ACCEPTED',
-  ]),
-} as const;
+const interviewStatusLabels = {
+  BEFORE: '면접 진행 전',
+  WAITING: '평가 대기',
+  IN_PROGRESS: '평가 중',
+  PASSED: '합격',
+  FAILED: '불합격',
+} satisfies Record<NonNullable<ApplicantType['interviewStatus']>, string>;
 
-export type ApplicantTabNameType = keyof typeof applicantTabNameKo;
+interface ApplicantTab {
+  getStatusLabel: (applicant: ApplicantType) => null | string;
+  name: string;
+}
 
-export const applicantStatesByTab = {
-  UNDER_REVIEW: ['UNDER_REVIEW', 'DOCUMENT_ACCEPTED', 'ASSIGNMENT_ACCEPTED'],
-  DOCUMENT_REJECTED: ['DOCUMENT_REJECTED'],
-  ASSIGNMENT_REJECTED: ['ASSIGNMENT_REJECTED'],
-  INTERVIEW_REJECTED: ['INTERVIEW_REJECTED'],
-  INCUBATING_REJECTED: ['INCUBATING_REJECTED'],
-  FINAL_ACCEPTED: ['FINAL_ACCEPTED'],
-} as const satisfies Record<ApplicantTabNameType, readonly ApplicantStateType[]>;
+export const applicantTabs = {
+  document: {
+    name: '서류',
+    getStatusLabel: ({ documentStatus }) => documentStatusLabels[documentStatus],
+  },
+  assignment: {
+    name: '과제',
+    getStatusLabel: ({ assignmentStatus }) =>
+      assignmentStatus === null ? null : assignmentStatusLabels[assignmentStatus],
+  },
+  interview: {
+    name: '면접',
+    getStatusLabel: ({ interviewStatus }) =>
+      interviewStatus === null ? null : interviewStatusLabels[interviewStatus],
+  },
+} as const satisfies Record<string, ApplicantTab>;
+
+export type ApplicantTabNameType = keyof typeof applicantTabs;

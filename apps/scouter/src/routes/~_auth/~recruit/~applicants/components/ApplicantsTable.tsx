@@ -14,10 +14,9 @@ import { useSearchState } from '@/hooks/useSearchState';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
 import { ApplicantActionMenu } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantActionMenu';
 import {
-  applicantStatesByTab,
   type ApplicantTabNameType,
+  applicantTabs,
 } from '@/routes/~_auth/~recruit/~applicants/type';
-import { applicantStateKo } from '@/types/applicants';
 import { partNameKo, type PartNameKoType } from '@/types/parts';
 import { formatSemester } from '@/utils/semester';
 
@@ -46,18 +45,22 @@ export const ApplicantsTable = ({
 
   const { data: applicants } = useSuspenseQuery(
     applicantsOption({
-      states: applicantStatesByTab[tab],
       partId: search.partId,
       semesterId,
       name: useDelayedValue(searchKeyword) || undefined,
     }),
   );
 
+  const applicantRows = applicants.flatMap((applicant) => {
+    const statusLabel = applicantTabs[tab].getStatusLabel(applicant);
+    return statusLabel === null ? [] : [{ applicant, statusLabel }];
+  });
+
   const {
-    items: paginatedApplicants,
+    items: paginatedRows,
     page,
     totalPages,
-  } = usePaginatedItems(applicants, {
+  } = usePaginatedItems(applicantRows, {
     currentPage: search.page ?? 1,
     pageSize: 10,
   });
@@ -85,9 +88,9 @@ export const ApplicantsTable = ({
 
   return (
     <>
-      <Table className="px-3 pb-4" rowCount={paginatedApplicants.length}>
+      <Table className="px-3 pb-4" rowCount={paginatedRows.length}>
         <Table.Head>
-          <Table.Th align="left">{`지원자 목록 · ${applicants.length}명`}</Table.Th>
+          <Table.Th align="left">{`지원자 목록 · ${applicantRows.length}명`}</Table.Th>
           <Table.ThSelect
             items={objectValues(partNameKo)}
             onValueChange={onPartFilterChange}
@@ -104,7 +107,7 @@ export const ApplicantsTable = ({
           </Table.Th>
         </Table.Head>
         <Table.Body>
-          {paginatedApplicants.map((applicant) => {
+          {paginatedRows.map(({ applicant, statusLabel }) => {
             const hasAssignment = parts.some(
               (part) => part.partId === applicant.partId && part.hasAssignment,
             );
@@ -121,7 +124,7 @@ export const ApplicantsTable = ({
                 <Table.Cell>{applicant.age}</Table.Cell>
                 <Table.Cell>
                   <Badge color="violet" size="sm">
-                    {applicantStateKo[applicant.state]}
+                    {statusLabel}
                   </Badge>
                 </Table.Cell>
                 <Table.Cell className="w-12 min-w-12 flex-none">
@@ -132,7 +135,7 @@ export const ApplicantsTable = ({
           })}
         </Table.Body>
       </Table>
-      {paginatedApplicants.length === 0 && (
+      {paginatedRows.length === 0 && (
         <Result
           description="검색어를 변경하거나 필터를 제거해보세요."
           figure={<Lottie className="size-10" delay={0.2} json={lotties.empty} />}
@@ -140,11 +143,7 @@ export const ApplicantsTable = ({
         />
       )}
       <div className="mt-5 flex w-full justify-end">
-        <Pagination
-          currentPage={page}
-          onPageChange={(page) => setters.page(page)}
-          totalPages={totalPages}
-        />
+        <Pagination currentPage={page} onPageChange={setters.page} totalPages={totalPages} />
       </div>
     </>
   );

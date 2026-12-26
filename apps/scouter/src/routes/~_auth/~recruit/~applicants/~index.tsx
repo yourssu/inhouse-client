@@ -7,7 +7,6 @@ import { ChipTab } from '@yourssu-inhouse/interior';
 import { InlineButton } from '@yourssu-inhouse/interior';
 import { SearchField } from '@yourssu-inhouse/interior';
 import { Table } from '@yourssu-inhouse/interior';
-import { invert } from 'es-toolkit';
 import { Suspense, useCallback, useState } from 'react';
 import { z } from 'zod/v4';
 
@@ -23,8 +22,11 @@ import { Paper } from '@/components/Paper';
 import { useSearchState } from '@/hooks/useSearchState';
 import { ApplicantsAnalyticsContext } from '@/routes/~_auth/~recruit/~applicants/analytics';
 import { ApplicantsTable } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantsTable';
-import { applicantTabNameKo } from '@/routes/~_auth/~recruit/~applicants/type';
+import { applicantTabs } from '@/routes/~_auth/~recruit/~applicants/type';
 import { formatRecruitingSemester } from '@/utils/semester';
+
+const applicantTabNamesEn = objectKeys(applicantTabs);
+const applicantTabNamesKo = applicantTabNamesEn.map((nameEn) => applicantTabs[nameEn].name);
 
 const RouteComponent = () => {
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
@@ -53,20 +55,21 @@ const RouteComponent = () => {
     <ApplicantsAnalyticsContext.Provider value={trackApplicantsEvent}>
       <PageLayout.Content title="지원자">
         <ChipTab
-          onTabChange={(t) => {
-            const nextTab = applicantTabNameEn[t];
+          onTabChange={(nameKo) => {
+            const nextTab = applicantTabNamesEn.find(
+              (nameEn) => applicantTabs[nameEn].name === nameKo,
+            );
 
-            if (nextTab !== search.t) {
+            if (nextTab && nextTab !== search.t) {
               trackApplicantsEvent('applicant_tab_selected', { current_tab: nextTab });
+              setters.t(nextTab);
+              setters.page(undefined);
             }
-
-            setters.page(undefined);
-            setters.t(nextTab);
           }}
-          tab={applicantTabNameKo[search.t]}
-          tabs={applicantTabNames.map((v) => applicantTabNameKo[v])}
+          tab={applicantTabs[search.t].name}
+          tabs={applicantTabNamesKo}
         >
-          {({ tab }) => (
+          {() => (
             <div className="flex flex-[1_1_0] gap-4 pt-3.5">
               <Paper className="block h-fit min-w-180 grow px-3 pt-1 pb-3">
                 <div className="mb-2 pt-3">
@@ -92,6 +95,7 @@ const RouteComponent = () => {
                         }
 
                         setters.search(v);
+                        setters.page(undefined);
                         setKeyword(v);
                       }}
                       placeholder="이름으로 검색"
@@ -109,6 +113,7 @@ const RouteComponent = () => {
                             selected_semester: currentSemesterLabel,
                           });
                           setters.partId(undefined);
+                          setters.page(undefined);
                         }}
                       >
                         필터 제거하기
@@ -121,7 +126,7 @@ const RouteComponent = () => {
                     searchKeyword={keyword}
                     selectedSemester={currentSemesterLabel}
                     semesterId={currentSemester.semesterId}
-                    tab={applicantTabNameEn[tab]}
+                    tab={search.t}
                   />
                 </Suspense>
               </Paper>
@@ -133,14 +138,10 @@ const RouteComponent = () => {
   );
 };
 
-const applicantTabNames = objectKeys(applicantTabNameKo);
-
-const applicantTabNameEn = invert(applicantTabNameKo);
-
 export const Route = createFileRoute('/_auth/recruit/applicants/')({
   component: RouteComponent,
   validateSearch: z.object({
-    t: z.enum(applicantTabNames).default('UNDER_REVIEW').catch('UNDER_REVIEW'), // 탭
+    t: z.enum(applicantTabNamesEn).default('document').catch('document'), // 탭
     page: z.number().optional(),
     search: z.string().optional(),
     partId: z.number().optional(),
