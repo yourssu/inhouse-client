@@ -35,16 +35,6 @@ const questionnaireAccessAllowedStates: readonly ApplicantStateType[] = [
   'FINAL_ACCEPTED',
 ];
 
-// 면접 평가 페이지 진입을 허용하는 지원자 상태예요.
-const interviewEvalAccessAllowedStates: readonly ApplicantStateType[] = [
-  'UNDER_REVIEW',
-  'DOCUMENT_ACCEPTED',
-  'ASSIGNMENT_ACCEPTED',
-  'INTERVIEW_REJECTED',
-  'INCUBATING_REJECTED',
-  'FINAL_ACCEPTED',
-];
-
 export const isDocumentEvalActionAllowed = (state: ApplicantStateType): boolean =>
   documentEvalActionAllowedStates.includes(state);
 
@@ -53,6 +43,3 @@ export const isAssignmentEvalAccessAllowed = (state: ApplicantStateType): boolea
 
 export const isQuestionnaireAccessAllowed = (state: ApplicantStateType): boolean =>
   questionnaireAccessAllowedStates.includes(state);
-
-export const isInterviewEvalAccessAllowed = (state: ApplicantStateType): boolean =>
-  interviewEvalAccessAllowedStates.includes(state);
