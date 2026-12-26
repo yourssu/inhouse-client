@@ -1,7 +1,7 @@
 import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
+import { useEffectOnce } from '@yourssu-inhouse/inhouse-react/hooks';
 import { Button, useTheme, useToast } from '@yourssu-inhouse/interior';
 import { images } from '@yourssu-inhouse/resources';
-import { useEffect, useRef } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 
 import { AdaptiveLogo } from '@/components';
@@ -14,16 +14,14 @@ const Signin = () => {
   const toast = useToast();
   const navigate = useNavigate();
   const { error }: { error?: LoginError } = Route.useSearch();
-  const isLoginErrorShownRef = useRef(false);
 
-  useEffect(() => {
-    if (!error || isLoginErrorShownRef.current) {
+  useEffectOnce(() => {
+    if (!error) {
       return;
     }
-    isLoginErrorShownRef.current = true;
     toast.error(loginErrorMessages[error]);
     navigate({ to: '/signin', replace: true, search: {} });
-  }, [error, navigate, toast]);
+  });
 
   const login = () => window.location.assign(config.googleOAuthURL);
 
