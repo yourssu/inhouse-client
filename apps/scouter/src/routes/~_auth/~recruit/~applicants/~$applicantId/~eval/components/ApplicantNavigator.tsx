@@ -44,14 +44,6 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
     ),
   });
   const completedCount = completions.filter((item) => item.data === true).length;
-  const failedQuery = [semester, applicants, ...completions].find(
-    (query) => query.isError && !query.isFetching,
-  );
-
-  if (failedQuery) {
-    throw failedQuery.error;
-  }
-
   return (
     <Paper
       aria-label="지원자 탐색"
