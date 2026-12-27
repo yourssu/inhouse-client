@@ -12,7 +12,6 @@
     "check:format": "prettier --check .",
     "fix:lint": "eslint . --fix",
     "fix:format": "prettier --write .",
-    "fetch-schema": "pnpm tsx ./scripts/fetch-schema.ts",
     "codegen:api": "orval --config ./orval.config.ts",
     "test:codegen": "tsx --test ./scripts/test/*.test.ts"
   },
@@ -101,8 +100,7 @@
     "tsx": "^4.21.0",
     "typescript": "catalog:",
     "vite": "^8.2.2",
-    "vite-tsconfig-paths": "^6.1.1",
-    "zx": "^8.8.5"
+    "vite-tsconfig-paths": "^6.1.1"
   },
   "msw": {
     "workerDirectory": [

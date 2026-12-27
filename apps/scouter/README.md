@@ -4,19 +4,17 @@
 
 ## API 스키마 생성
 
-저장된 OpenAPI 명세(`schema.json`)에서 면접 메모와 서류 코멘트의 Zod 스키마·타입을 생성합니다.
+Orval이 [개발 서버의 OpenAPI 명세](https://scouter-dev-api.yourssu.com/v3/api-docs)를 직접 읽어 면접 메모와 서류 코멘트의 Zod 스키마·타입을 생성합니다.
 
 ### 실행
 
-저장소 루트에서 명세 갱신과 생성을 각각 실행합니다. 개발 서버와 빌드에서는 자동 실행하지 않습니다.
+저장소 루트에서 다음 명령을 실행합니다. 명세를 읽으려면 개발 서버에 접속할 수 있어야 합니다. 개발 서버 실행이나 빌드 시에는 자동으로 생성하지 않습니다.
 
 ```sh
-# 개발 서버의 명세를 schema.json에 저장
-pnpm --filter @yourssu-inhouse/scouter fetch-schema
-
-# 저장된 명세로 스키마·타입 생성
 pnpm --filter @yourssu-inhouse/scouter codegen:api
 ```
+
+`test:codegen`은 서버에 접속하지 않고 실행할 수 있습니다.
 
 ### 생성 범위와 연결
 
@@ -31,7 +29,7 @@ pnpm --filter @yourssu-inhouse/scouter codegen:api
 
 ### 명세 보정
 
-`scripts/transform-openapi.ts`는 POST 201 응답에서 누락된 `Location` 헤더의 `string` 스키마를 추가합니다. 현재 명세의 보정 대상은 7곳입니다. 보정 대상의 헤더 형식이 예상과 다르면 생성을 중단합니다.
+`scripts/transform-openapi.ts`는 POST 201 응답에서 누락된 `Location` 헤더의 `string` 스키마를 추가합니다. 전체 명세에서 보정이 0건이면 보정 로직을 제거할 수 있는지 확인하라는 경고를 한 번 출력하고 생성을 계속합니다. 보정 대상의 헤더 형식이 예상과 다르면 생성을 중단합니다.
 
 서류 코멘트의 `parentCommentId`를 화면에서 `undefined` 대신 `null`로 다루는 정규화는 `src/apis/documents/schema.ts`에 있습니다.
 

@@ -1,46 +1,57 @@
-import type { OpenApiDocument } from 'orval';
+import type { OpenApiDocument, OpenApiResponseObject } from 'orval';
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { transformOpenApi } from '../transform-openapi';
 
-// 저장소 명세를 fixture로 사용하며 Orval의 전체 명세 검증은 재생성에서 별도로 실행합니다.
-const source: OpenApiDocument = JSON.parse(
-  readFileSync(new URL('../../schema.json', import.meta.url), 'utf8'),
-);
+const location = { description: '/applicants/{applicantId}', style: 'simple' } as const;
 
-const changedPaths = (before: unknown, after: unknown, path = ''): string[] => {
-  if (
-    typeof before === 'object' &&
-    before !== null &&
-    typeof after === 'object' &&
-    after !== null
-  ) {
-    return [...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap((key) =>
-      changedPaths(Reflect.get(before, key), Reflect.get(after, key), `${path}.${key}`),
-    );
-  }
-  return Object.is(before, after) ? [] : [path];
-};
-
-test('Location 보정은 원본을 보존하고 알려진 7개 schema만 추가한다', async () => {
-  const original = structuredClone(source);
-  const result = await transformOpenApi(source);
-  const changes = changedPaths(source, result);
-  assert.equal(changes.length, 7);
-  assert(changes.every((path) => path.endsWith('.post.responses.201.headers.Location.schema')));
-  assert.deepEqual(source, original);
+const withLocation = (
+  header: NonNullable<OpenApiResponseObject['headers']>[string],
+): OpenApiDocument => ({
+  openapi: '3.1.0',
+  info: { title: 'Scouter', version: '1' },
+  paths: {
+    '/applicants': {
+      post: {
+        responses: { 201: { description: 'Created', headers: { Location: header } } },
+      },
+    },
+  },
 });
 
-test('서버가 추가한 Location schema는 덮어쓰지 않는다', async () => {
-  const changed = structuredClone(source);
-  const response = changed.paths?.['/applicants']?.post?.responses?.['201'];
-  assert(response && !('$ref' in response) && response.headers);
-  const location = response.headers.Location;
-  assert(location && !('$ref' in location));
-  response.headers.Location = { ...location, schema: { type: 'string' } };
-  const result = await transformOpenApi(changed);
-  assert.deepEqual(result.paths?.['/applicants']?.post?.responses?.['201'], response);
+// Orval 타입에서 필수인 schema를 제거해 서버가 보내는 불완전한 헤더를 재현합니다.
+const withoutLocationSchema = (header: { description: string; style?: 'simple' }) => {
+  const locationHeader = { ...header, schema: { type: 'string' } } as const;
+  const document = withLocation(locationHeader);
+  Reflect.deleteProperty(locationHeader, 'schema');
+  return document;
+};
+
+test('원본을 보존하고 POST 201 Location에 누락된 문자열 스키마를 추가한다', async (t) => {
+  const warning = t.mock.method(process, 'emitWarning', () => {});
+  const source = withoutLocationSchema(location);
+  const original = structuredClone(source);
+  const result = await transformOpenApi(source);
+  assert.deepEqual(result, withLocation({ ...location, schema: { type: 'string' } }));
+  assert.deepEqual(source, original);
+  assert.equal(warning.mock.callCount(), 0);
+});
+
+test('보정이 0건이면 서버의 Location 스키마를 보존하고 한 번만 경고한다', async (t) => {
+  const warning = t.mock.method(process, 'emitWarning', () => {});
+  const source = withLocation({ ...location, schema: { type: 'string', format: 'uri' } });
+  const original = structuredClone(source);
+  assert.deepEqual(await transformOpenApi(source), original);
+  await transformOpenApi(source);
+  assert.equal(warning.mock.callCount(), 1);
+  assert.match(String(warning.mock.calls[0].arguments[0]), /Location 헤더 보정이 0건/);
+});
+
+test('예상하지 못한 Location 형식이면 생성을 중단한다', async () => {
+  await assert.rejects(
+    async () => transformOpenApi(withoutLocationSchema({ description: 'URL' })),
+    /Location 보정/,
+  );
 });

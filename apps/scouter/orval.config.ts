@@ -6,7 +6,7 @@ import { transformOpenApi } from './scripts/transform-openapi';
 
 const createSchemaConfig = (pathPrefix: string, target: string): Options => ({
   input: {
-    target: './schema.json',
+    target: 'https://scouter-dev-api.yourssu.com/v3/api-docs',
     // 모든 태그를 허용해 Orval이 선택된 경로의 참조 모델만 생성하게 합니다.
     filters: { tags: [/.*/] },
     override: {
