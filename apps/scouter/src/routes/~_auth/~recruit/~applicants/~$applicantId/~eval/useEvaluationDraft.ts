@@ -7,10 +7,9 @@ import { useEffect } from 'react';
  * 서류 평가·질문 설계 화면이 사라져도 작성 중인 입력을 유지하는 메모리 보관함이에요.
  * QueryClient → 화면·지원자를 식별하는 key → 폼 전체 입력값 순서로 보관해요.
  * 서버의 Query 캐시와는 별개이므로 제출 여부나 서버 데이터는 변경하지 않아요.
- * 새로고침하면 사라지며, QueryClient가 더 이상 참조되지 않으면 보관함도 GC 대상이 돼요.
- * WeakMap 자체가 로그아웃을 감지하거나 개별 지원자 입력을 만료시키지는 않아요.
+ * 새로고침하면 사라져요. 로그아웃 시 QueryClient나 이 보관함을 비우는 처리는 없어요.
  */
-const drafts = new WeakMap<object, Map<string, FieldValues>>();
+const drafts = new Map<object, Map<string, FieldValues>>();
 
 /**
  * 지원자 목록을 거쳐 같은 화면으로 돌아오면 마지막 입력을 복원해요.
