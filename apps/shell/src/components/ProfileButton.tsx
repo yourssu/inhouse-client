@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '@yourssu-inhouse/auth';
 import { Button, Divider, Popover, useToast } from '@yourssu-inhouse/interior';
-import { MdArrowForwardIos, MdPerson } from 'react-icons/md';
+import { MdArrowForwardIos, MdOpenInNew, MdPerson } from 'react-icons/md';
 
 import { meOption, meQueryKey } from '@/apis/me';
 import { disablePrivilegeForSelf, enablePrivilegeForSelf } from '@/apis/memberPrivacy';
 import { STAGE } from '@/config';
+
+import { PrivacyPolicyLink } from './PrivacyPolicyLink';
 
 // 프로필 이미지가 없거나 로딩 중일 때 보여줄 기본 아바타.
 const ProfileAvatar = ({ src, alt }: { alt: string; src?: string }) => {
@@ -87,6 +89,12 @@ export const ProfileButton = () => {
           >
             <div className="w-full text-left">내 정보 수정</div>
           </Button>
+          <Popover.Closeable>
+            <PrivacyPolicyLink
+              className="text-greyOpacity800 flex h-8 w-full items-center justify-between rounded-lg px-2 text-sm font-medium"
+              right={<MdOpenInNew aria-hidden className="text-neutralSubtle text-sm" />}
+            />
+          </Popover.Closeable>
           <Button
             className="w-full px-2"
             onClick={async () => {
