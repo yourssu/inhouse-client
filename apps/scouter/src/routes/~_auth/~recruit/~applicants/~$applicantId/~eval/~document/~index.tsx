@@ -19,10 +19,10 @@ import {
 import { meOption } from '@/apis/members/query';
 import { partsOption } from '@/apis/parts/query';
 import { Paper } from '@/components/Paper';
+import { DocumentApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/DocumentApplicantNavigator';
 import { EvalForm } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm';
 import { OtherDocumentEvaluationsPanel } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm/OtherDocumentEvaluationsPanel';
 import { FinalEvalDialog } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/FinalEvalDialog';
-import { ApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantNavigator';
 import { ApplicantPageHeader } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantPageHeader';
 import {
   DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS,
@@ -97,7 +97,10 @@ const RouteComponent = () => {
         <main
           className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 overflow-x-auto pt-7`}
         >
-          <ApplicantNavigator currentApplicant={applicant} mode="document" />
+          <DocumentApplicantNavigator
+            partId={applicant.partId}
+            selectedApplicantId={applicant.applicantId}
+          />
           <ErrorBoundary
             fallback={
               <Paper className="col-span-2 flex size-full items-center justify-center">

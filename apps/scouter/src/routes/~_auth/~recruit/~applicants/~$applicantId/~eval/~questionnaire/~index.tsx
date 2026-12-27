@@ -20,13 +20,13 @@ import { InterviewRequirementsParamsSchema } from '@/apis/interviews/requirement
 import { interviewRubricOption } from '@/apis/interviews/rubrics/query';
 import { activeMembersOption, meOption } from '@/apis/members/query';
 import { Paper } from '@/components/Paper';
+import { QuestionnaireApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~questionnaire/components/QuestionnaireApplicantNavigator';
 import { QuestionnairePanel } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~questionnaire/components/QuestionnairePanel';
 import {
   DocumentReferencePanelSkeleton,
   QuestionnairePageSkeleton,
   QuestionnairePanelSkeleton,
 } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~questionnaire/components/QuestionnaireSkeletons';
-import { ApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantNavigator';
 import { ApplicantPageHeader } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantPageHeader';
 import {
   DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS,
@@ -70,7 +70,10 @@ const QuestionnairePage = () => {
         <main
           className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 overflow-x-auto pt-7`}
         >
-          <ApplicantNavigator currentApplicant={applicant} mode="questionnaire" />
+          <QuestionnaireApplicantNavigator
+            partId={applicant.partId}
+            selectedApplicantId={applicant.applicantId}
+          />
           <section
             aria-label="지원서 답변과 코멘트"
             className="flex min-h-0 min-w-0 flex-1 flex-col"

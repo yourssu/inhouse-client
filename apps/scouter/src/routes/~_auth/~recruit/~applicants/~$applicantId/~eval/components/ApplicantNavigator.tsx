@@ -1,64 +1,24 @@
-import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, type LinkOptions } from '@tanstack/react-router';
 import { Divider } from '@yourssu-inhouse/interior';
 import clsx from 'clsx';
 
-import type { ApplicantType } from '@/apis/applicants/schema';
-import type { ApplicantDocumentEvaluationsResponseType } from '@/apis/documents/schema';
-import type { AssignedQuestions } from '@/apis/interviews/questions/schema';
-
-import { applicantsOption } from '@/apis/applicants/query';
-import { getApplicantDocumentsEvaluationsOption } from '@/apis/documents/query';
-import { assignedQuestionsOption } from '@/apis/interviews/questions/query';
-import { semestersNowOption } from '@/apis/semesters/query';
 import { Paper } from '@/components/Paper';
-import { isQuestionnaireAccessAllowed } from '@/types/applicants';
 
-const linkOptionsByMode = {
-  document: (applicant: ApplicantType) => ({
-    to: '/recruit/applicants/$applicantId/eval/document',
-    params: { applicantId: String(applicant.applicantId) },
-    search: undefined,
-  }),
-  questionnaire: (applicant: ApplicantType) => ({
-    to: '/recruit/applicants/$applicantId/eval/questionnaire',
-    params: { applicantId: String(applicant.applicantId) },
-    search: { partId: applicant.partId, semester: applicant.applicationSemester },
-  }),
-};
-
-type ApplicantNavigatorMode = keyof typeof linkOptionsByMode;
-
-interface ApplicantNavigatorProps {
-  currentApplicant: ApplicantType;
-  mode: ApplicantNavigatorMode;
+interface ApplicantNavigatorItem {
+  id: number;
+  isCompleted: boolean;
+  isCurrent: boolean;
+  linkOptions: LinkOptions;
+  name: string;
 }
 
-export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigatorProps) => {
-  const isDocument = mode === 'document';
-  const semester = useSuspenseQuery(semestersNowOption());
-  const applicants = useSuspenseQuery(
-    applicantsOption({ partId: currentApplicant.partId, semesterId: semester.data.semesterId }),
-  );
-  const visibleApplicants = isDocument
-    ? applicants.data
-    : applicants.data.filter((applicant) => isQuestionnaireAccessAllowed(applicant.state));
-  const completions = useSuspenseQueries({
-    queries: visibleApplicants.map((applicant) =>
-      isDocument
-        ? {
-            ...getApplicantDocumentsEvaluationsOption(applicant.applicantId),
-            select: (evaluation: ApplicantDocumentEvaluationsResponseType) =>
-              evaluation.submittedAt != null,
-          }
-        : {
-            ...assignedQuestionsOption(applicant.applicantId),
-            select: (assigned: AssignedQuestions) =>
-              assigned.questions.some(({ id }) => id != null),
-          },
-    ),
-  });
-  const completedCount = completions.filter((item) => item.data === true).length;
+interface ApplicantNavigatorProps {
+  items: ApplicantNavigatorItem[];
+}
+
+export const ApplicantNavigator = ({ items }: ApplicantNavigatorProps) => {
+  const completedCount = items.filter((item) => item.isCompleted).length;
+
   return (
     <Paper
       aria-label="지원자 탐색"
@@ -67,10 +27,10 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
     >
       <div className="px-2">
         <h2 className="text-neutral text-sm font-semibold">지원자</h2>
-        <p className="text-neutralMuted mt-1 text-xs">{`${completedCount}/${visibleApplicants.length}명 완료`}</p>
+        <p className="text-neutralMuted mt-1 text-xs">{`${completedCount}/${items.length}명 완료`}</p>
       </div>
       <Divider className="my-3" />
-      {visibleApplicants.length === 0 ? (
+      {items.length === 0 ? (
         <p className="text-neutralMuted px-2 text-sm">지원자가 없어요.</p>
       ) : (
         <div
@@ -78,28 +38,23 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
           className="min-h-0 flex-1 space-y-1 overflow-y-auto"
           role="list"
         >
-          {visibleApplicants.map((applicant, index) => {
-            const isCurrent = applicant.applicantId === currentApplicant.applicantId;
-            return (
-              <div key={applicant.applicantId} role="listitem">
-                <Link
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={clsx(
-                    'focus-visible:ring-violet600 flex min-w-0 items-center gap-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-2',
-                    isCurrent
-                      ? 'bg-violet50 text-violet700 font-semibold'
-                      : 'text-neutral hover:bg-neutral50 focus-visible:bg-neutral50',
-                  )}
-                  {...linkOptionsByMode[mode](applicant)}
-                >
-                  <span className="min-w-0 flex-1 truncate">{applicant.name}</span>
-                  {completions[index]?.data === true && (
-                    <span className="shrink-0 text-xs">완료</span>
-                  )}
-                </Link>
-              </div>
-            );
-          })}
+          {items.map((item) => (
+            <div key={item.id} role="listitem">
+              <Link
+                aria-current={item.isCurrent ? 'page' : undefined}
+                className={clsx(
+                  'focus-visible:ring-violet600 flex min-w-0 items-center gap-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-2',
+                  item.isCurrent
+                    ? 'bg-violet50 text-violet700 font-semibold'
+                    : 'text-neutral hover:bg-neutral50 focus-visible:bg-neutral50',
+                )}
+                {...item.linkOptions}
+              >
+                <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                {item.isCompleted && <span className="shrink-0 text-xs">완료</span>}
+              </Link>
+            </div>
+          ))}
         </div>
       )}
     </Paper>
