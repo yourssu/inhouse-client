@@ -7,8 +7,8 @@ interface InlineButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
   asChild?: boolean;
 }
 
-export const InlineButton = ({ className, children, ...props }: InlineButtonProps) => {
-  const Comp = props.asChild ? Slot : 'button';
+export const InlineButton = ({ asChild, className, children, ...props }: InlineButtonProps) => {
+  const Comp = asChild ? Slot : 'button';
 
   return (
     <Comp className={clsx(styles.root, className)} {...props}>
