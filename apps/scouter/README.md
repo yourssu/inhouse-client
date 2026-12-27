@@ -31,7 +31,7 @@ pnpm --filter @yourssu-inhouse/scouter codegen:api
 
 ### 명세 보정
 
-`scripts/transform-openapi.ts`는 POST 201 응답에서 누락된 `Location` 헤더의 `string` 스키마를 추가합니다. 현재 명세의 보정 대상은 7곳입니다. 보정 대상의 헤더 형식이 예상과 다르면 생성을 중단합니다.
+`scripts/transform-openapi.ts`는 POST 201 응답에서 누락된 `Location` 헤더의 `string` 스키마를 추가합니다. 전체 명세에서 보정이 0건이면 보정 로직을 제거할 수 있는지 확인하라는 경고를 한 번 출력하고 생성을 계속합니다. 보정 대상의 헤더 형식이 예상과 다르면 생성을 중단합니다.
 
 서류 코멘트의 `parentCommentId`를 화면에서 `undefined` 대신 `null`로 다루는 정규화는 `src/apis/documents/schema.ts`에 있습니다.
 
