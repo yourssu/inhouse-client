@@ -26,6 +26,7 @@ import {
   QuestionnairePageSkeleton,
   QuestionnairePanelSkeleton,
 } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~questionnaire/components/QuestionnaireSkeletons';
+import { ApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantNavigator';
 import { ApplicantPageHeader } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantPageHeader';
 import {
   DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS,
@@ -66,50 +67,55 @@ const QuestionnairePage = () => {
       <ApplicantPageHeader applicant={applicant} label="질문지 설계" />
 
       <QuestionnaireAnalyticsContext.Provider value={trackQuestionnaireEvent}>
-        <main
-          className={`grid min-h-0 min-w-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 pt-7`}
-        >
-          <section
-            aria-label="지원서 답변과 코멘트"
-            className="flex min-h-0 min-w-0 flex-1 flex-col"
+        <main className="flex min-h-0 flex-[1_1_0] gap-4 overflow-x-auto pt-7">
+          <ApplicantNavigator applicant={applicant} mode="questionnaire" />
+          <div
+            className={`grid min-h-0 min-w-218 flex-1 ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4`}
           >
-            <PanelBoundary
-              description="서류 답변과 코멘트를 다시 불러와 주세요."
-              fallback={<DocumentReferencePanelSkeleton />}
-              title="지원서 정보를 불러오지 못했어요"
+            <section
+              aria-label="지원서 답변과 코멘트"
+              className="flex min-h-0 min-w-0 flex-1 flex-col"
             >
-              <DocumentReview
-                answers={answers}
-                applicantId={applicantIdNumber}
-                comments={comments}
-                onCommentAddClick={() =>
-                  trackQuestionnaireEvent('questionnaire_comment_add_click', {})
-                }
-                onCommentCreated={({ parentCommentId, sectionId }) =>
-                  trackQuestionnaireEvent('questionnaire_comment_created', {
-                    comment_type: parentCommentId === null ? 'comment' : 'reply',
-                    question_id: sectionId,
-                  })
-                }
-              />
-            </PanelBoundary>
-          </section>
-
-          <aside aria-label="면접 질문지" className="flex min-h-0 flex-col">
-            <PanelBoundary
-              description="면접 질문지와 요구조건을 다시 불러와 주세요."
-              fallback={<QuestionnairePanelSkeleton />}
-              title="질문지를 불러오지 못했어요"
-            >
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <QuestionnairePanel
-                  applicantId={Number(applicantId)}
-                  partId={applicant.partId}
-                  semester={applicant.applicationSemester}
+              <PanelBoundary
+                description="서류 답변과 코멘트를 다시 불러와 주세요."
+                fallback={<DocumentReferencePanelSkeleton />}
+                title="지원서 정보를 불러오지 못했어요"
+              >
+                <DocumentReview
+                  answers={answers}
+                  applicantId={applicantIdNumber}
+                  comments={comments}
+                  key={applicantIdNumber}
+                  onCommentAddClick={() =>
+                    trackQuestionnaireEvent('questionnaire_comment_add_click', {})
+                  }
+                  onCommentCreated={({ parentCommentId, sectionId }) =>
+                    trackQuestionnaireEvent('questionnaire_comment_created', {
+                      comment_type: parentCommentId === null ? 'comment' : 'reply',
+                      question_id: sectionId,
+                    })
+                  }
                 />
-              </div>
-            </PanelBoundary>
-          </aside>
+              </PanelBoundary>
+            </section>
+
+            <aside aria-label="면접 질문지" className="flex min-h-0 flex-col">
+              <PanelBoundary
+                description="면접 질문지와 요구조건을 다시 불러와 주세요."
+                fallback={<QuestionnairePanelSkeleton />}
+                title="질문지를 불러오지 못했어요"
+              >
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <QuestionnairePanel
+                    applicantId={Number(applicantId)}
+                    key={applicantIdNumber}
+                    partId={applicant.partId}
+                    semester={applicant.applicationSemester}
+                  />
+                </div>
+              </PanelBoundary>
+            </aside>
+          </div>
         </main>
       </QuestionnaireAnalyticsContext.Provider>
     </PageLayout.Content>

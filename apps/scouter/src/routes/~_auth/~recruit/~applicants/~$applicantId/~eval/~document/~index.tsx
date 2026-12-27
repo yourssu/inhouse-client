@@ -22,6 +22,7 @@ import { Paper } from '@/components/Paper';
 import { EvalForm } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm';
 import { OtherDocumentEvaluationsPanel } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm/OtherDocumentEvaluationsPanel';
 import { FinalEvalDialog } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/FinalEvalDialog';
+import { ApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantNavigator';
 import { ApplicantPageHeader } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/ApplicantPageHeader';
 import {
   DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS,
@@ -93,72 +94,76 @@ const RouteComponent = () => {
       <ApplicantPageHeader applicant={applicant} label="서류 평가" />
 
       <DocumentAnalyticsContext.Provider value={trackDocumentEvent}>
-        <main
-          className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 pt-7`}
-        >
-          <ErrorBoundary
-            fallback={
-              <Paper className="col-span-2 flex size-full items-center justify-center">
-                <Result
-                  description="지원자가 제출한 서류 응답이 아직 연동되지 않았어요."
-                  figure={<Lottie className="size-10" delay={0.2} json={lotties.empty} />}
-                  title="연동된 서류 응답이 없어요"
-                />
-              </Paper>
-            }
+        <main className="flex min-h-0 flex-[1_1_0] gap-4 overflow-x-auto pt-7">
+          <ApplicantNavigator applicant={applicant} mode="document" />
+          <div
+            className={`grid min-h-0 min-w-218 flex-1 ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4`}
           >
-            <DocumentReview
-              answers={answers}
-              applicantId={applicant.applicantId}
-              comments={comments}
-              onCommentAddClick={() => trackDocumentEvent('document_comment_add_click', {})}
-              onCommentCreated={({ parentCommentId, sectionId }) =>
-                trackDocumentEvent('document_comment_created', {
-                  comment_type: parentCommentId === null ? 'comment' : 'reply',
-                  question_id: sectionId,
-                })
+            <ErrorBoundary
+              fallback={
+                <Paper className="col-span-2 flex size-full items-center justify-center">
+                  <Result
+                    description="지원자가 제출한 서류 응답이 아직 연동되지 않았어요."
+                    figure={<Lottie className="size-10" delay={0.2} json={lotties.empty} />}
+                    title="연동된 서류 응답이 없어요"
+                  />
+                </Paper>
               }
-            />
-            <Paper className="relative min-h-0 overflow-hidden p-4">
-              <div className="flex min-h-0 w-full flex-col overflow-y-auto">
-                <EvalForm />
-                {isScoringComplete && (
-                  <>
-                    <Divider className="my-6" />
-                    <div className="flex flex-col gap-5">
-                      <OtherDocumentEvaluationsPanel
-                        applicantId={applicant.applicantId}
-                        documentAverageScore={applicant.documentAverageScore}
-                      />
-                      <Divider />
-                      <Button
-                        disabled={evaluations.items.length === 0 || isDocumentEvaluationDisabled}
-                        onClick={() => {
-                          trackDocumentEvent('document_final_decision_click', {
-                            unsubmitted_evaluator_count: unsubmittedEvaluatorCount,
-                          });
-                          overlay.open(({ isOpen, close }) => {
-                            return (
-                              <DocumentAnalyticsContext.Provider value={trackDocumentEvent}>
-                                <FinalEvalDialog
-                                  applicantId={applicant.applicantId}
-                                  close={close}
-                                  isOpen={isOpen}
-                                />
-                              </DocumentAnalyticsContext.Provider>
-                            );
-                          });
-                        }}
-                        size="lg"
-                      >
-                        최종 서류 평가
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </Paper>
-          </ErrorBoundary>
+            >
+              <DocumentReview
+                answers={answers}
+                applicantId={applicant.applicantId}
+                comments={comments}
+                key={applicant.applicantId}
+                onCommentAddClick={() => trackDocumentEvent('document_comment_add_click', {})}
+                onCommentCreated={({ parentCommentId, sectionId }) =>
+                  trackDocumentEvent('document_comment_created', {
+                    comment_type: parentCommentId === null ? 'comment' : 'reply',
+                    question_id: sectionId,
+                  })
+                }
+              />
+              <Paper className="relative min-h-0 overflow-hidden p-4">
+                <div className="flex min-h-0 w-full flex-col overflow-y-auto">
+                  <EvalForm key={applicant.applicantId} />
+                  {isScoringComplete && (
+                    <>
+                      <Divider className="my-6" />
+                      <div className="flex flex-col gap-5">
+                        <OtherDocumentEvaluationsPanel
+                          applicantId={applicant.applicantId}
+                          documentAverageScore={applicant.documentAverageScore}
+                        />
+                        <Divider />
+                        <Button
+                          disabled={evaluations.items.length === 0 || isDocumentEvaluationDisabled}
+                          onClick={() => {
+                            trackDocumentEvent('document_final_decision_click', {
+                              unsubmitted_evaluator_count: unsubmittedEvaluatorCount,
+                            });
+                            overlay.open(({ isOpen, close }) => {
+                              return (
+                                <DocumentAnalyticsContext.Provider value={trackDocumentEvent}>
+                                  <FinalEvalDialog
+                                    applicantId={applicant.applicantId}
+                                    close={close}
+                                    isOpen={isOpen}
+                                  />
+                                </DocumentAnalyticsContext.Provider>
+                              );
+                            });
+                          }}
+                          size="lg"
+                        >
+                          최종 서류 평가
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </Paper>
+            </ErrorBoundary>
+          </div>
         </main>
       </DocumentAnalyticsContext.Provider>
     </PageLayout.Content>
