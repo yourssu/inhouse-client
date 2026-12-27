@@ -21,9 +21,6 @@ interface ApplicantNavigatorProps {
 
 export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigatorProps) => {
   const isDocument = mode === 'document';
-  const destination = isDocument
-    ? '/recruit/applicants/$applicantId/eval/document'
-    : '/recruit/applicants/$applicantId/eval/questionnaire';
   const semester = useSuspenseQuery(semestersNowOption());
   const applicants = useSuspenseQuery(
     applicantsOption({ partId: currentApplicant.partId, semesterId: semester.data.semesterId }),
@@ -76,10 +73,23 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
         >
           {visibleApplicants.map((applicant, index) => {
             const isCurrent = applicant.applicantId === currentApplicant.applicantId;
+            const destination = isDocument
+              ? {
+                  to: '/recruit/applicants/$applicantId/eval/document' as const,
+                  search: undefined,
+                }
+              : {
+                  to: '/recruit/applicants/$applicantId/eval/questionnaire' as const,
+                  search: {
+                    partId: applicant.partId,
+                    semester: applicant.applicationSemester,
+                  },
+                };
 
             return (
               <div key={applicant.applicantId} role="listitem">
                 <Link
+                  {...destination}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={clsx(
                     'focus-visible:ring-violet600 flex min-w-0 items-center gap-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-2',
@@ -88,12 +98,6 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
                       : 'text-neutral hover:bg-neutral50 focus-visible:bg-neutral50',
                   )}
                   params={{ applicantId: String(applicant.applicantId) }}
-                  search={
-                    isDocument
-                      ? undefined
-                      : { partId: applicant.partId, semester: applicant.applicationSemester }
-                  }
-                  to={destination}
                 >
                   <span className="min-w-0 flex-1 truncate">{applicant.name}</span>
                   {completions[index]?.data === true && (
