@@ -14,12 +14,20 @@ import { semestersNowOption } from '@/apis/semesters/query';
 import { Paper } from '@/components/Paper';
 import { isQuestionnaireAccessAllowed } from '@/types/applicants';
 
-const destinationByMode = {
-  document: '/recruit/applicants/$applicantId/eval/document',
-  questionnaire: '/recruit/applicants/$applicantId/eval/questionnaire',
-} as const;
+const linkOptionsByMode = {
+  document: (applicant: ApplicantType) => ({
+    to: '/recruit/applicants/$applicantId/eval/document',
+    params: { applicantId: String(applicant.applicantId) },
+    search: undefined,
+  }),
+  questionnaire: (applicant: ApplicantType) => ({
+    to: '/recruit/applicants/$applicantId/eval/questionnaire',
+    params: { applicantId: String(applicant.applicantId) },
+    search: { partId: applicant.partId, semester: applicant.applicationSemester },
+  }),
+};
 
-type ApplicantNavigatorMode = keyof typeof destinationByMode;
+type ApplicantNavigatorMode = keyof typeof linkOptionsByMode;
 
 interface ApplicantNavigatorProps {
   currentApplicant: ApplicantType;
@@ -82,13 +90,7 @@ export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigato
                       ? 'bg-violet50 text-violet700 font-semibold'
                       : 'text-neutral hover:bg-neutral50 focus-visible:bg-neutral50',
                   )}
-                  params={{ applicantId: String(applicant.applicantId) }}
-                  search={
-                    isDocument
-                      ? undefined
-                      : { partId: applicant.partId, semester: applicant.applicationSemester }
-                  }
-                  to={destinationByMode[mode]}
+                  {...linkOptionsByMode[mode](applicant)}
                 >
                   <span className="min-w-0 flex-1 truncate">{applicant.name}</span>
                   {completions[index]?.data === true && (
