@@ -15,33 +15,33 @@ import { Paper } from '@/components/Paper';
 import { isQuestionnaireAccessAllowed } from '@/types/applicants';
 
 interface ApplicantNavigatorProps {
-  applicant: ApplicantType;
+  currentApplicant: ApplicantType;
   mode: 'document' | 'questionnaire';
 }
 
-export const ApplicantNavigator = ({ applicant, mode }: ApplicantNavigatorProps) => {
+export const ApplicantNavigator = ({ currentApplicant, mode }: ApplicantNavigatorProps) => {
   const isDocument = mode === 'document';
   const destination = isDocument
     ? '/recruit/applicants/$applicantId/eval/document'
     : '/recruit/applicants/$applicantId/eval/questionnaire';
   const semester = useQuery(semestersNowOption());
   const applicants = useQuery({
-    ...applicantsOption({ partId: applicant.partId, semesterId: semester.data?.semesterId }),
+    ...applicantsOption({ partId: currentApplicant.partId, semesterId: semester.data?.semesterId }),
     enabled: semester.data !== undefined,
   });
   const visibleApplicants = isDocument
     ? (applicants.data ?? [])
-    : (applicants.data?.filter((candidate) => isQuestionnaireAccessAllowed(candidate.state)) ?? []);
+    : (applicants.data?.filter((applicant) => isQuestionnaireAccessAllowed(applicant.state)) ?? []);
   const completions = useQueries({
-    queries: visibleApplicants.map((candidate) =>
+    queries: visibleApplicants.map((applicant) =>
       isDocument
         ? {
-            ...getApplicantDocumentsEvaluationsOption(candidate.applicantId),
+            ...getApplicantDocumentsEvaluationsOption(applicant.applicantId),
             select: (evaluation: ApplicantDocumentEvaluationsResponseType) =>
               evaluation.submittedAt != null,
           }
         : {
-            ...assignedQuestionsOption(candidate.applicantId),
+            ...assignedQuestionsOption(applicant.applicantId),
             select: (assigned: AssignedQuestions) =>
               assigned.questions.some(({ id }) => id != null),
           },
@@ -99,11 +99,11 @@ export const ApplicantNavigator = ({ applicant, mode }: ApplicantNavigatorProps)
             className="min-h-0 flex-1 space-y-1 overflow-y-auto"
             role="list"
           >
-            {visibleApplicants.map((candidate, index) => {
-              const isCurrent = candidate.applicantId === applicant.applicantId;
+            {visibleApplicants.map((applicant, index) => {
+              const isCurrent = applicant.applicantId === currentApplicant.applicantId;
 
               return (
-                <div key={candidate.applicantId} role="listitem">
+                <div key={applicant.applicantId} role="listitem">
                   <Link
                     aria-current={isCurrent ? 'page' : undefined}
                     className={clsx(
@@ -112,15 +112,15 @@ export const ApplicantNavigator = ({ applicant, mode }: ApplicantNavigatorProps)
                         ? 'bg-violet50 text-violet700 font-semibold'
                         : 'text-neutral hover:bg-neutral50 focus-visible:bg-neutral50',
                     )}
-                    params={{ applicantId: String(candidate.applicantId) }}
+                    params={{ applicantId: String(applicant.applicantId) }}
                     search={
                       isDocument
                         ? undefined
-                        : { partId: candidate.partId, semester: candidate.applicationSemester }
+                        : { partId: applicant.partId, semester: applicant.applicationSemester }
                     }
                     to={destination}
                   >
-                    <span className="min-w-0 flex-1 truncate">{candidate.name}</span>
+                    <span className="min-w-0 flex-1 truncate">{applicant.name}</span>
                     {completions[index]?.data === true && (
                       <span className="shrink-0 text-xs">완료</span>
                     )}

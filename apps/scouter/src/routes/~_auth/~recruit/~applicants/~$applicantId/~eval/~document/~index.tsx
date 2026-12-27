@@ -97,7 +97,7 @@ const RouteComponent = () => {
         <main
           className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 overflow-x-auto pt-7`}
         >
-          <ApplicantNavigator applicant={applicant} mode="document" />
+          <ApplicantNavigator currentApplicant={applicant} mode="document" />
           <ErrorBoundary
             fallback={
               <Paper className="col-span-2 flex size-full items-center justify-center">
