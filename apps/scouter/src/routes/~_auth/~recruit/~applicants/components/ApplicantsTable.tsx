@@ -61,12 +61,15 @@ export const ApplicantsTable = ({
     const isReviewCompleted = reviewStatus.value === 'PASSED' || reviewStatus.value === 'FAILED';
     return [{ applicant, isReviewCompleted, reviewStatus }];
   });
+  const sortedRows = applicantRows.toSorted(
+    (a, b) => Number(a.isReviewCompleted) - Number(b.isReviewCompleted),
+  );
 
   const {
     items: paginatedRows,
     page,
     totalPages,
-  } = usePaginatedItems(applicantRows, {
+  } = usePaginatedItems(sortedRows, {
     currentPage: search.page ?? 1,
     pageSize: 10,
   });
