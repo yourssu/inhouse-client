@@ -1,24 +1,24 @@
 import type { ApplicantType } from '@/apis/applicants/schema';
 
 const documentStatusLabels = {
-  WAITING: '평가 대기',
-  IN_PROGRESS: '평가 중',
-  PASSED: '합격',
-  FAILED: '불합격',
+  WAITING: '심사 대기',
+  IN_PROGRESS: '심사 중',
+  PASSED: '서류 합격',
+  FAILED: '서류 불합격',
 } satisfies Record<ApplicantType['documentStatus'], string>;
 
 const assignmentStatusLabels = {
-  PENDING: '결과 대기',
-  PASSED: '합격',
-  FAILED: '불합격',
+  PENDING: '심사 대기',
+  PASSED: '과제 합격',
+  FAILED: '과제 불합격',
 } satisfies Record<NonNullable<ApplicantType['assignmentStatus']>, string>;
 
 const interviewStatusLabels = {
   BEFORE: '면접 진행 전',
-  WAITING: '평가 대기',
-  IN_PROGRESS: '평가 중',
-  PASSED: '합격',
-  FAILED: '불합격',
+  WAITING: '심사 대기',
+  IN_PROGRESS: '심사 중',
+  PASSED: '면접 합격',
+  FAILED: '면접 불합격',
 } satisfies Record<NonNullable<ApplicantType['interviewStatus']>, string>;
 
 const incubatingStatusLabels = {
@@ -27,29 +27,28 @@ const incubatingStatusLabels = {
 } satisfies Record<NonNullable<ApplicantType['incubatingStatus']>, string>;
 
 interface ApplicantTab {
-  getStatusLabel: (applicant: ApplicantType) => null | string;
+  getStatus: (applicant: ApplicantType) => null | string;
   name: string;
 }
 
 export const applicantTabs = {
   document: {
     name: '서류',
-    getStatusLabel: ({ documentStatus }) => documentStatusLabels[documentStatus],
+    getStatus: ({ documentStatus }) => documentStatusLabels[documentStatus],
   },
   assignment: {
     name: '과제',
-    getStatusLabel: ({ assignmentStatus }) =>
-      assignmentStatus === null ? null : assignmentStatusLabels[assignmentStatus],
+    getStatus: ({ assignmentStatus }) =>
+      assignmentStatus && assignmentStatusLabels[assignmentStatus],
   },
   interview: {
     name: '면접',
-    getStatusLabel: ({ interviewStatus }) =>
-      interviewStatus === null ? null : interviewStatusLabels[interviewStatus],
+    getStatus: ({ interviewStatus }) => interviewStatus && interviewStatusLabels[interviewStatus],
   },
   incubating: {
     name: '인큐베이팅',
-    getStatusLabel: ({ incubatingStatus }) =>
-      incubatingStatus === null ? null : incubatingStatusLabels[incubatingStatus],
+    getStatus: ({ incubatingStatus }) =>
+      incubatingStatus && incubatingStatusLabels[incubatingStatus],
   },
 } as const satisfies Record<string, ApplicantTab>;
 

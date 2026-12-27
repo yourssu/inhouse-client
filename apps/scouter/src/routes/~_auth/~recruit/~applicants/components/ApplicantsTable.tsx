@@ -52,8 +52,8 @@ export const ApplicantsTable = ({
   );
 
   const applicantRows = applicants.flatMap((applicant) => {
-    const statusLabel = applicantTabs[tab].getStatusLabel(applicant);
-    return statusLabel === null ? [] : [{ applicant, statusLabel }];
+    const reviewStatus = applicantTabs[tab].getStatus(applicant);
+    return reviewStatus === null ? [] : [{ applicant, reviewStatus }];
   });
 
   const {
@@ -107,7 +107,7 @@ export const ApplicantsTable = ({
           </Table.Th>
         </Table.Head>
         <Table.Body>
-          {paginatedRows.map(({ applicant, statusLabel }) => {
+          {paginatedRows.map(({ applicant, reviewStatus }) => {
             const hasAssignment = parts.some(
               (part) => part.partId === applicant.partId && part.hasAssignment,
             );
@@ -124,7 +124,7 @@ export const ApplicantsTable = ({
                 <Table.Cell>{applicant.age}</Table.Cell>
                 <Table.Cell>
                   <Badge color="violet" size="sm">
-                    {statusLabel}
+                    {reviewStatus}
                   </Badge>
                 </Table.Cell>
                 <Table.Cell className="w-12 min-w-12 flex-none">
