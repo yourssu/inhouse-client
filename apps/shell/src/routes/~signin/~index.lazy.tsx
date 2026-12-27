@@ -5,6 +5,7 @@ import { images } from '@yourssu-inhouse/resources';
 import { FcGoogle } from 'react-icons/fc';
 
 import { AdaptiveLogo } from '@/components';
+import { PrivacyPolicyLink } from '@/components/PrivacyPolicyLink';
 import { config } from '@/config';
 
 import type { LoginError } from './loginError';
@@ -26,8 +27,8 @@ const Signin = () => {
   const login = () => window.location.assign(config.googleOAuthURL);
 
   return (
-    <div className="bg-lightBackground flex size-full items-center justify-center px-8">
-      <div className="flex items-center gap-20">
+    <div className="bg-lightBackground flex min-h-full items-center justify-center px-6 py-10 lg:px-8">
+      <div className="flex max-w-full flex-col items-center gap-8 lg:flex-row lg:gap-20">
         <div className="flex flex-col gap-8">
           <AdaptiveLogo className="h-5" />
           <h2 className="text-2xl leading-[1.6] font-semibold">
@@ -38,14 +39,17 @@ const Signin = () => {
           <span className="text-neutralMuted font-medium break-keep">
             원활한 서비스 이용을 위해 모든 액세스 항목을 선택해주세요.
           </span>
-          <Button onClick={login} size="lg" variant="secondary">
-            <div className="flex items-center justify-center gap-2">
-              <FcGoogle className="text-xl" />
-              <div>로그인</div>
-            </div>
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button onClick={login} size="lg" variant="secondary">
+              <div className="flex items-center justify-center gap-2">
+                <FcGoogle className="text-xl" />
+                <div>로그인</div>
+              </div>
+            </Button>
+            <PrivacyPolicyLink className="text-neutralMuted self-center text-sm underline underline-offset-4" />
+          </div>
         </div>
-        <div className="w-100">
+        <div className="w-full max-w-100 lg:w-100">
           <img
             alt="구글 계정 액세스 항목 모두 선택 이미지"
             className="rounded-2xl"
