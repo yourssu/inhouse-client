@@ -44,6 +44,7 @@ import { isKyHTTPError } from '@/utils/ky';
 import type { QuestionnaireSaveErrorCode } from '../../analytics';
 import type { QuestionnaireFormValues } from './questionnaireForm';
 
+import { useEvaluationDraft } from '../../../useEvaluationDraft';
 import { useQuestionnaireAnalytics } from '../../analytics';
 import { CultureQuestionCard } from './QuestionCards/CultureQuestionCard';
 import { PartQuestionCard } from './QuestionCards/PartQuestionCard';
@@ -108,12 +109,7 @@ export const QuestionnairePanel = ({ applicantId, partId, semester }: Questionna
     myEvaluation,
   });
   const isSharedQuestionDisabled = rubric.isLocked;
-  const {
-    control,
-    formState: { errors, isDirty },
-    handleSubmit,
-    reset,
-  } = useForm<QuestionnaireFormValues>({
+  const form = useForm<QuestionnaireFormValues>({
     mode: 'onChange',
     validate: ({ eventType, formValues }) => {
       if (eventType !== 'submit') {
@@ -126,7 +122,15 @@ export const QuestionnairePanel = ({ applicantId, partId, semester }: Questionna
       });
     },
     values: toQuestionnaireFormValues(assignedQuestions),
+    resetOptions: { keepDirtyValues: true },
   });
+  const {
+    control,
+    formState: { errors, isDirty },
+    handleSubmit,
+    reset,
+  } = form;
+  const clearDraft = useEvaluationDraft(`questionnaire:${applicantId}`, form);
 
   const disabledDescription = isQuestionnaireDisabled
     ? {
@@ -215,6 +219,7 @@ export const QuestionnairePanel = ({ applicantId, partId, semester }: Questionna
       },
       {
         onSuccess: () => {
+          clearDraft();
           toast.success('질문지를 저장했어요.');
         },
         onError: (error) => {

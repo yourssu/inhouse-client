@@ -49,6 +49,7 @@ import { OtherEvaluationsCollapsible } from '@/routes/~_auth/~recruit/~applicant
 import { InterviewScoreInput } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/InterviewScoreInput';
 import { isDocumentEvalActionAllowed } from '@/types/applicants';
 
+import { useEvaluationDraft } from '../../../useEvaluationDraft';
 import { useDocumentAnalytics } from '../../analytics';
 
 const documentResultMapping = {
@@ -89,11 +90,7 @@ export const EvalForm = () => {
   const isMyEvaluationSubmitted = evaluations.submittedAt != null;
   const trackDocumentEvent = useDocumentAnalytics();
 
-  const {
-    handleSubmit,
-    control,
-    formState: { errors, isDirty },
-  } = useForm<
+  const form = useForm<
     UpdateApplicantDocumentEvaluationFormInputType,
     undefined,
     UpdateApplicantDocumentEvaluationFormType
@@ -110,6 +107,13 @@ export const EvalForm = () => {
         evaluations.items.length === 0 ? undefined : documentResultMapping[evaluations.result],
     },
   });
+
+  const {
+    handleSubmit,
+    control,
+    formState: { errors, isDirty },
+  } = form;
+  const clearDraft = useEvaluationDraft(`document:${me.memberId}:${applicantId}`, form);
 
   const isScoringComplete = rubrics.reduce((sum, rubric) => sum + rubric.maxScore, 0) === 100;
 
@@ -146,6 +150,7 @@ export const EvalForm = () => {
     );
 
     if (result.success) {
+      clearDraft();
       trackDocumentEvent('document_evaluation_submit', {});
     }
   };

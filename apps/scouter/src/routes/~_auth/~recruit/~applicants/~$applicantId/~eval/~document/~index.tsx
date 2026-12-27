@@ -121,7 +121,7 @@ const RouteComponent = () => {
             />
             <Paper className="relative min-h-0 overflow-hidden p-4">
               <div className="flex min-h-0 w-full flex-col overflow-y-auto">
-                <EvalForm />
+                <EvalForm key={applicantId} />
                 {isScoringComplete && (
                   <>
                     <Divider className="my-6" />
