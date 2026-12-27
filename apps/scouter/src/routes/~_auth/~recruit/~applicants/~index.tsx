@@ -15,6 +15,7 @@ import type {
 } from '@/routes/~_auth/~recruit/~applicants/analytics';
 
 import { trackScouterEvent } from '@/analytics/client';
+import { ApplicantTabStatusSchema } from '@/apis/applicants/schema';
 import { partsOption } from '@/apis/parts/query';
 import { semestersNowOption } from '@/apis/semesters/query';
 import { Paper } from '@/components/Paper';
@@ -52,7 +53,7 @@ const RouteComponent = () => {
 
             if (nextTab && nextTab !== search.t) {
               trackApplicantsEvent('applicant_tab_selected', { current_tab: nextTab });
-              setSearch((prev) => ({ ...prev, t: nextTab, page: undefined }));
+              setSearch((prev) => ({ ...prev, t: nextTab, status: undefined, page: undefined }));
             }
           }}
           tab={search.t}
@@ -93,16 +94,23 @@ const RouteComponent = () => {
                   value={keyword}
                   variant="outline"
                 />
-                {search.partId && (
+                {(search.partId || search.status) && (
                   <InlineButton
                     className="text-violet600 text-sm font-medium underline"
                     onClick={() => {
-                      trackApplicantsEvent('applicant_filter_changed', {
-                        current_tab: search.t,
-                        has_search_query: keyword.length > 0,
-                        selected_semester: currentSemesterLabel,
-                      });
-                      setSearch((prev) => ({ ...prev, partId: undefined, page: undefined }));
+                      if (search.partId) {
+                        trackApplicantsEvent('applicant_filter_changed', {
+                          current_tab: search.t,
+                          has_search_query: keyword.length > 0,
+                          selected_semester: currentSemesterLabel,
+                        });
+                      }
+                      setSearch((prev) => ({
+                        ...prev,
+                        partId: undefined,
+                        status: undefined,
+                        page: undefined,
+                      }));
                     }}
                   >
                     필터 제거하기
@@ -132,5 +140,6 @@ export const Route = createFileRoute('/_auth/recruit/applicants/')({
     page: z.number().optional(),
     search: z.string().optional(),
     partId: z.number().optional(),
+    status: ApplicantTabStatusSchema.optional().catch(undefined), // 현재 탭의 심사 상태
   }),
 });

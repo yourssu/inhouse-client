@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Lottie } from '@toss/lottie';
 import { useDelayedValue } from '@yourssu-inhouse/inhouse-react/hooks';
-import { objectValues } from '@yourssu-inhouse/inhouse-utils/object';
+import { objectKeys, objectValues } from '@yourssu-inhouse/inhouse-utils/object';
 import { Badge, Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
-import { assert, invert } from 'es-toolkit';
+import { assert, compact, invert } from 'es-toolkit';
 import { startTransition } from 'react';
 
 import { applicantsOption } from '@/apis/applicants/query';
@@ -47,9 +47,17 @@ export const ApplicantsTable = ({
     }),
   );
 
+  const { getStatus, statusLabels } = applicantTabs[tab];
+
   const applicantRows = applicants.flatMap((applicant) => {
-    const reviewStatus = applicantTabs[tab].getStatus(applicant);
-    return reviewStatus === null ? [] : [{ applicant, reviewStatus }];
+    const reviewStatus = getStatus(applicant);
+    const isFilteredOut =
+      reviewStatus === null || (search.status && reviewStatus.value !== search.status);
+    if (isFilteredOut) {
+      return [];
+    }
+
+    return [{ applicant, reviewStatus }];
   });
 
   const {
@@ -81,6 +89,14 @@ export const ApplicantsTable = ({
     });
   };
 
+  const onStatusFilterChange = (label: string) => {
+    const status = objectKeys(statusLabels).find((key) => statusLabels[key] === label);
+
+    startTransition(() => {
+      setSearch((prev) => ({ ...prev, status, page: undefined }));
+    });
+  };
+
   return (
     <>
       <Table className="px-3 pb-4" rowCount={paginatedRows.length}>
@@ -96,7 +112,12 @@ export const ApplicantsTable = ({
           <Table.Th className="min-w-50">학과</Table.Th>
           <Table.Th>현재 학기</Table.Th>
           <Table.Th>출생년도</Table.Th>
-          <Table.Th>심사 상태</Table.Th>
+          <Table.ThSelect
+            items={compact(objectValues(statusLabels))}
+            onValueChange={onStatusFilterChange}
+            placeholder="심사 상태"
+            value={search.status && statusLabels[search.status]}
+          />
           <Table.Th className="w-12 min-w-12 flex-none">
             <span className="sr-only">지원자 액션</span>
           </Table.Th>
@@ -119,7 +140,7 @@ export const ApplicantsTable = ({
                 <Table.Cell>{applicant.age}</Table.Cell>
                 <Table.Cell>
                   <Badge color="violet" size="sm">
-                    {reviewStatus}
+                    {reviewStatus.label}
                   </Badge>
                 </Table.Cell>
                 <Table.Cell className="w-12 min-w-12 flex-none">
