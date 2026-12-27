@@ -89,7 +89,7 @@ export const ProfileButton = () => {
           >
             <div className="w-full text-left">내 정보 수정</div>
           </Button>
-          <Popover.Closeable>
+          <Popover.Closeable asChild>
             <PrivacyPolicyLink
               className="text-greyOpacity800 flex h-8 w-full items-center justify-between rounded-lg px-2 text-sm font-medium"
               right={<MdOpenInNew aria-hidden className="text-neutralSubtle text-sm" />}
