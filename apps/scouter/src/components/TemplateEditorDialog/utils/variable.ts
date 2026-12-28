@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 
 import type { DetailVariable, VariableTypeName } from '@/apis/mails/schema';
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
+import type { InterviewValues } from '@/components/TemplateEditorDialog/utils/interviewVariable';
 
 import {
   isLinkValue,
@@ -11,7 +12,10 @@ import {
 import { formatMailTime, getCalendarDay } from './mailTime';
 
 export const isDefaultVariable = (type: VariableTypeName) =>
-  type === 'APPLICANT' || type === 'PARTNAME';
+  type === 'APPLICANT' ||
+  type === 'PARTNAME' ||
+  type === 'INTERVIEW_TIME' ||
+  type === 'INTERVIEW_LOCATION';
 
 export const toVariable = (detail: DetailVariable): VariableItem => ({
   id: detail.key.replace('var-', ''),
@@ -92,6 +96,7 @@ export const serializeSubject = (html: string) => {
 };
 
 interface RenderOptions {
+  interview?: InterviewValues | null;
   partName?: string;
   recipientName?: string;
 }
@@ -106,6 +111,9 @@ const getVariableValue = (
   }
   if (variable.type === 'PARTNAME') {
     return options.partName;
+  }
+  if (variable.type === 'INTERVIEW_TIME' || variable.type === 'INTERVIEW_LOCATION') {
+    return options.interview?.[variable.type];
   }
 
   const key =

@@ -56,6 +56,8 @@ export const variableTypeNames = [
   'TEXT',
   'APPLICANT',
   'PARTNAME',
+  'INTERVIEW_TIME',
+  'INTERVIEW_LOCATION',
 ] as const;
 
 export const DetailVariableSchema = z.object({

@@ -1,5 +1,8 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+
 import type { ApplicantType } from '@/apis/applicants/schema';
 import type { TemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
+import type { InterviewsByApplicant } from '@/components/TemplateEditorDialog/utils/interviewVariable';
 
 import {
   isLinkValue,
@@ -9,12 +12,14 @@ import {
 interface UseMailValidationProps {
   formData: TemplateFormData;
   receivers: ApplicantType[];
+  schedules?: Pick<UseQueryResult<InterviewsByApplicant>, 'data' | 'status'>;
   variableValues: Record<string, VariableValueType>;
 }
 
 export const useMailValidation = ({
   formData,
   receivers,
+  schedules,
   variableValues,
 }: UseMailValidationProps) => {
   const isAnyVariableUnset = formData.variables
@@ -47,8 +52,14 @@ export const useMailValidation = ({
     !formData.content.trim() ||
     formData.content === '<p></p>' ||
     formData.content === '<div></div>';
+  // 조회 중에는 발송을 막고, 조회 실패나 일정 누락은 버튼을 눌렀을 때 안내한다.
+  const interviewError = getInterviewError(schedules, receivers);
   const isSendDisabled =
-    receivers.length === 0 || isSubjectEmpty || isContentEmpty || isAnyVariableUnset;
+    schedules?.status === 'pending' ||
+    receivers.length === 0 ||
+    isSubjectEmpty ||
+    isContentEmpty ||
+    isAnyVariableUnset;
 
   const warningMessage = (() => {
     if (isSubjectEmpty || isContentEmpty) {
@@ -61,10 +72,27 @@ export const useMailValidation = ({
   })();
 
   return {
+    interviewError,
     isAnyVariableUnset,
     isContentEmpty,
     isSendDisabled,
     isSubjectEmpty,
     warningMessage,
   };
+};
+
+const getInterviewError = (
+  schedules: UseMailValidationProps['schedules'],
+  receivers: ApplicantType[],
+) => {
+  if (!schedules || schedules.status === 'pending') {
+    return null;
+  }
+  if (schedules.status === 'error') {
+    return '면접 일정을 불러오지 못했어요.';
+  }
+  if (receivers.some(({ applicantId }) => !schedules.data?.[applicantId])) {
+    return '면접 일정 및 장소를 먼저 등록해 주세요.';
+  }
+  return null;
 };
