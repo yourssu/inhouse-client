@@ -24,9 +24,11 @@ export const ApplicantActionButton = ({
   const {
     applicantId,
     applicationSemester,
-    assignmentStatus,
+    documentStatus,
     interviewQuestionnaireReady,
     interviewStatus,
+    myDocumentEvaluationStatus,
+    myInterviewEvaluationStatus,
     name: applicantName,
     partId,
     state,
@@ -62,8 +64,17 @@ export const ApplicantActionButton = ({
       to: '/recruit/applicants/$applicantId/eval/questionnaire',
     });
   };
-  const openAssignmentEvaluation = () =>
-    openAlertDialog({
+  const canEvaluateAssignment = isAssignmentEvalAccessAllowed(state);
+  const openAssignmentEvaluation = () => {
+    if (!canEvaluateAssignment) {
+      return openAlertDialog({
+        content: '이미 다음 전형까지 진행된 지원자는 과제 평가를 다시 진행할 수 없어요.',
+        primaryButtonText: '확인',
+        title: '과제 평가 불가',
+      });
+    }
+
+    return openAlertDialog({
       content: ({ closeAsTrue }) => (
         <AssignmentEvalDialogContent
           applicantId={applicantId}
@@ -80,18 +91,21 @@ export const ApplicantActionButton = ({
       customized: true,
       title: '과제 평가',
     });
+  };
 
   const renderAction = (
     label: string,
     targetFeature: ApplicantsAnalyticsEventProperties['feature_entry_click']['target_feature'],
     onClick: () => void,
+    accessResult: ApplicantsAnalyticsEventProperties['feature_entry_click']['access_result'] = 'allowed',
   ) => (
     <Button
       aria-label={`${applicantName} ${label}`}
+      className="rounded-6 w-22"
       onClick={() => {
         trackApplicantsEvent('feature_entry_click', {
           ...applicantProperties,
-          access_result: 'allowed',
+          access_result: accessResult,
           entry_point: 'applicant_table',
           target_feature: targetFeature,
         });
@@ -107,21 +121,42 @@ export const ApplicantActionButton = ({
 
   switch (recruitmentStep) {
     case 'assignment':
-      return assignmentStatus !== null && isAssignmentEvalAccessAllowed(state)
-        ? renderAction('과제 평가', 'assignment_evaluation', openAssignmentEvaluation)
-        : null;
+      return renderAction(
+        '과제 평가',
+        'assignment_evaluation',
+        openAssignmentEvaluation,
+        canEvaluateAssignment ? 'allowed' : 'blocked',
+      );
     case 'document':
-      return renderAction('서류 평가', 'document_evaluation', openDocumentPage);
+      switch (documentStatus) {
+        case 'FAILED':
+        case 'PASSED':
+          return renderAction('평가 보기', 'document_evaluation', openDocumentPage);
+        case 'IN_PROGRESS':
+        case 'WAITING':
+          return renderAction(
+            myDocumentEvaluationStatus === 'SUBMITTED' ? '평가 수정' : '서류 평가',
+            'document_evaluation',
+            openDocumentPage,
+          );
+      }
+      break;
     case 'interview':
       switch (interviewStatus) {
         case 'BEFORE':
           return !interviewQuestionnaireReady
             ? renderAction('질문지 설계', 'questionnaire', openQuestionnairePage)
             : renderAction('면접 진행', 'interview_session', openInterviewPage);
-        case null:
-          return null;
-        default:
-          return renderAction('면접 평가', 'interview_evaluation', openInterviewPage);
+        case 'FAILED':
+        case 'PASSED':
+          return renderAction('평가 보기', 'interview_evaluation', openInterviewPage);
+        case 'IN_PROGRESS':
+        case 'WAITING':
+          return renderAction(
+            myInterviewEvaluationStatus === 'SUBMITTED' ? '평가 수정' : '면접 평가',
+            'interview_evaluation',
+            openInterviewPage,
+          );
       }
   }
 };
