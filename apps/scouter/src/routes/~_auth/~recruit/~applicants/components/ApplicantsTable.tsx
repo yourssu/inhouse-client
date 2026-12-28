@@ -66,13 +66,14 @@ export const ApplicantsTable = ({
     (a, b) => Number(a.isReviewCompleted) - Number(b.isReviewCompleted),
   );
 
+  const pageSize = 10;
   const {
     items: paginatedRows,
     page,
     totalPages,
   } = usePaginatedItems(sortedRows, {
-    currentPage: search.page ?? 1,
-    pageSize: 10,
+    currentPage: sortedRows.length <= pageSize ? 1 : (search.page ?? 1),
+    pageSize,
   });
 
   const onPartFilterChange = (v: PartNameKoType) => {
@@ -173,13 +174,15 @@ export const ApplicantsTable = ({
           title="검색된 지원자가 없어요"
         />
       )}
-      <div className="flex w-full justify-end">
-        <Pagination
-          currentPage={page}
-          onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
-          totalPages={totalPages}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="flex w-full justify-end">
+          <Pagination
+            currentPage={page}
+            onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
+            totalPages={totalPages}
+          />
+        </div>
+      )}
     </>
   );
 };
