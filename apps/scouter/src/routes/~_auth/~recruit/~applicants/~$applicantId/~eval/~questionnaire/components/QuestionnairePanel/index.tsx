@@ -39,12 +39,12 @@ import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { Paper } from '@/components/Paper';
 import { useAlertDialog } from '@/hooks/useAlertDialog';
 import { useQueryInvalidation } from '@/hooks/useQueryInvalidation';
+import { useEvaluationDraft } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/useEvaluationDraft';
 import { isKyHTTPError } from '@/utils/ky';
 
 import type { QuestionnaireSaveErrorCode } from '../../analytics';
 import type { QuestionnaireFormValues } from './questionnaireForm';
 
-import { useEvaluationDraft } from '../../../useEvaluationDraft';
 import { useQuestionnaireAnalytics } from '../../analytics';
 import { CultureQuestionCard } from './QuestionCards/CultureQuestionCard';
 import { PartQuestionCard } from './QuestionCards/PartQuestionCard';

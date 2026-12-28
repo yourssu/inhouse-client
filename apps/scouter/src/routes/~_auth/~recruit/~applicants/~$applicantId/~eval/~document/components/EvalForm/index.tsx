@@ -47,9 +47,9 @@ import { useToastedMutation } from '@/hooks/useToastedMutation';
 import { DocumentRubricSettingButton } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/DocumentRubricSettingButton';
 import { OtherEvaluationsCollapsible } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm/OtherEvaluationsCollapsible';
 import { InterviewScoreInput } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/components/InterviewScoreInput';
+import { useEvaluationDraft } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/useEvaluationDraft';
 import { isDocumentEvalActionAllowed } from '@/types/applicants';
 
-import { useEvaluationDraft } from '../../../useEvaluationDraft';
 import { useDocumentAnalytics } from '../../analytics';
 
 const documentResultMapping = {
