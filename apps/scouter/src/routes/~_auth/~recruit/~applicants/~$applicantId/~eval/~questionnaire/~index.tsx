@@ -104,7 +104,7 @@ const QuestionnairePage = () => {
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <QuestionnairePanel
                   applicantId={Number(applicantId)}
-                  key={applicantId}
+                  key={applicantIdNumber}
                   partId={applicant.partId}
                   semester={applicant.applicationSemester}
                 />
