@@ -17,7 +17,7 @@ import { DocumentAnswer } from './DocumentAnswer';
 import { groupCommentThreads } from './groupCommentThreads';
 
 export const DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS =
-  'grid-cols-[minmax(36rem,1fr)_minmax(17.5rem,25rem)]';
+  'grid-cols-[10.5rem_minmax(36rem,1fr)_minmax(17.5rem,25rem)]';
 
 interface DocumentReviewProps {
   answers: ApplicantDocumentAnswersType;

@@ -19,6 +19,7 @@ import {
 import { meOption } from '@/apis/members/query';
 import { partsOption } from '@/apis/parts/query';
 import { Paper } from '@/components/Paper';
+import { DocumentApplicantNavigator } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/DocumentApplicantNavigator';
 import { EvalForm } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm';
 import { OtherDocumentEvaluationsPanel } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/EvalForm/OtherDocumentEvaluationsPanel';
 import { FinalEvalDialog } from '@/routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/components/FinalEvalDialog';
@@ -94,8 +95,12 @@ const RouteComponent = () => {
 
       <DocumentAnalyticsContext.Provider value={trackDocumentEvent}>
         <main
-          className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 pt-7`}
+          className={`grid min-h-0 flex-[1_1_0] ${DOCUMENT_REVIEW_PAGE_GRID_TEMPLATE_COLUMNS} grid-rows-1 gap-4 overflow-x-auto pt-7`}
         >
+          <DocumentApplicantNavigator
+            partId={applicant.partId}
+            selectedApplicantId={applicant.applicantId}
+          />
           <ErrorBoundary
             fallback={
               <Paper className="col-span-2 flex size-full items-center justify-center">
@@ -111,6 +116,7 @@ const RouteComponent = () => {
               answers={answers}
               applicantId={applicant.applicantId}
               comments={comments}
+              key={applicant.applicantId}
               onCommentAddClick={() => trackDocumentEvent('document_comment_add_click', {})}
               onCommentCreated={({ parentCommentId, sectionId }) =>
                 trackDocumentEvent('document_comment_created', {
@@ -121,7 +127,7 @@ const RouteComponent = () => {
             />
             <Paper className="relative min-h-0 overflow-hidden p-4">
               <div className="flex min-h-0 w-full flex-col overflow-y-auto">
-                <EvalForm />
+                <EvalForm key={applicant.applicantId} />
                 {isScoringComplete && (
                   <>
                     <Divider className="my-6" />
