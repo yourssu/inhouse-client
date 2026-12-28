@@ -39,4 +39,4 @@ export const VariableTypeSelectStep = ({
   );
 };
 
-const options: SelectableVariableType[] = ['PERSON', 'DATE', 'LINK', 'TEXT'];
+const options: SelectableVariableType[] = ['PERSON', 'DATE', 'TIME', 'DATETIME', 'LINK', 'TEXT'];

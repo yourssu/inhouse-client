@@ -1,4 +1,11 @@
-import { MdCalendarToday, MdLink, MdPerson, MdTextFields } from 'react-icons/md';
+import {
+  MdAccessTime,
+  MdCalendarToday,
+  MdEventAvailable,
+  MdLink,
+  MdPerson,
+  MdTextFields,
+} from 'react-icons/md';
 
 import type { VariableTypeName } from '@/apis/mails/schema';
 
@@ -17,6 +24,8 @@ export interface VariableItem {
 
 export const variableIconMap = {
   DATE: <MdCalendarToday />,
+  TIME: <MdAccessTime />,
+  DATETIME: <MdEventAvailable />,
   LINK: <MdLink />,
   PERSON: <MdPerson />,
   TEXT: <MdTextFields />,

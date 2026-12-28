@@ -50,6 +50,8 @@ export const MailFileConfirmResponseSchema = z.object({
 export const variableTypeNames = [
   'PERSON',
   'DATE',
+  'TIME',
+  'DATETIME',
   'LINK',
   'TEXT',
   'APPLICANT',
