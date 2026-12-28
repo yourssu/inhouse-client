@@ -5,7 +5,7 @@ import { objectKeys, objectValues } from '@yourssu-inhouse/inhouse-utils/object'
 import { Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
 import clsx from 'clsx';
-import { assert, compact, invert } from 'es-toolkit';
+import { assert, clamp, compact, invert } from 'es-toolkit';
 import { startTransition } from 'react';
 
 import { applicantsOption } from '@/apis/applicants/query';
@@ -72,7 +72,7 @@ export const ApplicantsTable = ({
     page,
     totalPages,
   } = usePaginatedItems(sortedRows, {
-    currentPage: sortedRows.length <= pageSize ? 1 : (search.page ?? 1),
+    currentPage: clamp(search.page ?? 1, 1, Math.max(1, Math.ceil(sortedRows.length / pageSize))),
     pageSize,
   });
 
