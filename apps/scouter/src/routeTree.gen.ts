@@ -16,6 +16,8 @@ import { Route as AuthRecruitMailIndexRouteImport } from './routes/~_auth/~recru
 import { Route as AuthRecruitSchedulesIndexRouteImport } from './routes/~_auth/~recruit/~schedules/~index'
 import { Route as AuthRecruitTemplatesIndexRouteImport } from './routes/~_auth/~recruit/~templates/~index'
 import { Route as AuthRecruitApplicantsApplicantIdEvalRouteRouteImport } from './routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~route'
+import { Route as AuthRecruitApplicantsCommonQuestionsIndexRouteImport } from './routes/~_auth/~recruit/~applicants/~common-questions/~index'
+import { Route as AuthRecruitApplicantsDocumentRubricsIndexRouteImport } from './routes/~_auth/~recruit/~applicants/~document-rubrics/~index'
 import { Route as AuthRecruitMailNewIndexRouteImport } from './routes/~_auth/~recruit/~mail/~new/~index'
 import { Route as AuthRecruitSchedulesNewIndexRouteImport } from './routes/~_auth/~recruit/~schedules/~new/~index'
 import { Route as AuthRecruitApplicantsApplicantIdEvalDocumentIndexRouteImport } from './routes/~_auth/~recruit/~applicants/~$applicantId/~eval/~document/~index'
@@ -60,6 +62,18 @@ const AuthRecruitApplicantsApplicantIdEvalRouteRoute =
     path: '/applicants/$applicantId/eval',
     getParentRoute: () => AuthRecruitRouteRoute,
   } as any)
+const AuthRecruitApplicantsCommonQuestionsIndexRoute =
+  AuthRecruitApplicantsCommonQuestionsIndexRouteImport.update({
+    id: '/applicants/common-questions/',
+    path: '/applicants/common-questions/',
+    getParentRoute: () => AuthRecruitRouteRoute,
+  } as any)
+const AuthRecruitApplicantsDocumentRubricsIndexRoute =
+  AuthRecruitApplicantsDocumentRubricsIndexRouteImport.update({
+    id: '/applicants/document-rubrics/',
+    path: '/applicants/document-rubrics/',
+    getParentRoute: () => AuthRecruitRouteRoute,
+  } as any)
 const AuthRecruitMailNewIndexRoute = AuthRecruitMailNewIndexRouteImport.update({
   id: '/mail/new/',
   path: '/mail/new/',
@@ -97,6 +111,8 @@ export interface FileRoutesByFullPath {
   '/recruit/mail/': typeof AuthRecruitMailIndexRoute
   '/recruit/schedules/': typeof AuthRecruitSchedulesIndexRoute
   '/recruit/templates/': typeof AuthRecruitTemplatesIndexRoute
+  '/recruit/applicants/common-questions/': typeof AuthRecruitApplicantsCommonQuestionsIndexRoute
+  '/recruit/applicants/document-rubrics/': typeof AuthRecruitApplicantsDocumentRubricsIndexRoute
   '/recruit/mail/new/': typeof AuthRecruitMailNewIndexRoute
   '/recruit/schedules/new/': typeof AuthRecruitSchedulesNewIndexRoute
   '/recruit/applicants/$applicantId/eval': typeof AuthRecruitApplicantsApplicantIdEvalRouteRouteWithChildren
@@ -111,6 +127,8 @@ export interface FileRoutesByTo {
   '/recruit/mail': typeof AuthRecruitMailIndexRoute
   '/recruit/schedules': typeof AuthRecruitSchedulesIndexRoute
   '/recruit/templates': typeof AuthRecruitTemplatesIndexRoute
+  '/recruit/applicants/common-questions': typeof AuthRecruitApplicantsCommonQuestionsIndexRoute
+  '/recruit/applicants/document-rubrics': typeof AuthRecruitApplicantsDocumentRubricsIndexRoute
   '/recruit/mail/new': typeof AuthRecruitMailNewIndexRoute
   '/recruit/schedules/new': typeof AuthRecruitSchedulesNewIndexRoute
   '/recruit/applicants/$applicantId/eval': typeof AuthRecruitApplicantsApplicantIdEvalRouteRouteWithChildren
@@ -126,6 +144,8 @@ export interface FileRoutesById {
   '/_auth/recruit/mail/': typeof AuthRecruitMailIndexRoute
   '/_auth/recruit/schedules/': typeof AuthRecruitSchedulesIndexRoute
   '/_auth/recruit/templates/': typeof AuthRecruitTemplatesIndexRoute
+  '/_auth/recruit/applicants/common-questions/': typeof AuthRecruitApplicantsCommonQuestionsIndexRoute
+  '/_auth/recruit/applicants/document-rubrics/': typeof AuthRecruitApplicantsDocumentRubricsIndexRoute
   '/_auth/recruit/mail/new/': typeof AuthRecruitMailNewIndexRoute
   '/_auth/recruit/schedules/new/': typeof AuthRecruitSchedulesNewIndexRoute
   '/_auth/recruit/applicants/$applicantId/eval': typeof AuthRecruitApplicantsApplicantIdEvalRouteRouteWithChildren
@@ -142,6 +162,8 @@ export interface FileRouteTypes {
     | '/recruit/mail/'
     | '/recruit/schedules/'
     | '/recruit/templates/'
+    | '/recruit/applicants/common-questions/'
+    | '/recruit/applicants/document-rubrics/'
     | '/recruit/mail/new/'
     | '/recruit/schedules/new/'
     | '/recruit/applicants/$applicantId/eval'
@@ -156,6 +178,8 @@ export interface FileRouteTypes {
     | '/recruit/mail'
     | '/recruit/schedules'
     | '/recruit/templates'
+    | '/recruit/applicants/common-questions'
+    | '/recruit/applicants/document-rubrics'
     | '/recruit/mail/new'
     | '/recruit/schedules/new'
     | '/recruit/applicants/$applicantId/eval'
@@ -170,6 +194,8 @@ export interface FileRouteTypes {
     | '/_auth/recruit/mail/'
     | '/_auth/recruit/schedules/'
     | '/_auth/recruit/templates/'
+    | '/_auth/recruit/applicants/common-questions/'
+    | '/_auth/recruit/applicants/document-rubrics/'
     | '/_auth/recruit/mail/new/'
     | '/_auth/recruit/schedules/new/'
     | '/_auth/recruit/applicants/$applicantId/eval'
@@ -231,6 +257,20 @@ declare module '@tanstack/react-router' {
       path: '/applicants/$applicantId/eval'
       fullPath: '/recruit/applicants/$applicantId/eval'
       preLoaderRoute: typeof AuthRecruitApplicantsApplicantIdEvalRouteRouteImport
+      parentRoute: typeof AuthRecruitRouteRoute
+    }
+    '/_auth/recruit/applicants/common-questions/': {
+      id: '/_auth/recruit/applicants/common-questions/'
+      path: '/applicants/common-questions'
+      fullPath: '/recruit/applicants/common-questions/'
+      preLoaderRoute: typeof AuthRecruitApplicantsCommonQuestionsIndexRouteImport
+      parentRoute: typeof AuthRecruitRouteRoute
+    }
+    '/_auth/recruit/applicants/document-rubrics/': {
+      id: '/_auth/recruit/applicants/document-rubrics/'
+      path: '/applicants/document-rubrics'
+      fullPath: '/recruit/applicants/document-rubrics/'
+      preLoaderRoute: typeof AuthRecruitApplicantsDocumentRubricsIndexRouteImport
       parentRoute: typeof AuthRecruitRouteRoute
     }
     '/_auth/recruit/mail/new/': {
@@ -297,6 +337,8 @@ interface AuthRecruitRouteRouteChildren {
   AuthRecruitMailIndexRoute: typeof AuthRecruitMailIndexRoute
   AuthRecruitSchedulesIndexRoute: typeof AuthRecruitSchedulesIndexRoute
   AuthRecruitTemplatesIndexRoute: typeof AuthRecruitTemplatesIndexRoute
+  AuthRecruitApplicantsCommonQuestionsIndexRoute: typeof AuthRecruitApplicantsCommonQuestionsIndexRoute
+  AuthRecruitApplicantsDocumentRubricsIndexRoute: typeof AuthRecruitApplicantsDocumentRubricsIndexRoute
   AuthRecruitMailNewIndexRoute: typeof AuthRecruitMailNewIndexRoute
   AuthRecruitSchedulesNewIndexRoute: typeof AuthRecruitSchedulesNewIndexRoute
   AuthRecruitApplicantsApplicantIdEvalRouteRoute: typeof AuthRecruitApplicantsApplicantIdEvalRouteRouteWithChildren
@@ -307,6 +349,10 @@ const AuthRecruitRouteRouteChildren: AuthRecruitRouteRouteChildren = {
   AuthRecruitMailIndexRoute: AuthRecruitMailIndexRoute,
   AuthRecruitSchedulesIndexRoute: AuthRecruitSchedulesIndexRoute,
   AuthRecruitTemplatesIndexRoute: AuthRecruitTemplatesIndexRoute,
+  AuthRecruitApplicantsCommonQuestionsIndexRoute:
+    AuthRecruitApplicantsCommonQuestionsIndexRoute,
+  AuthRecruitApplicantsDocumentRubricsIndexRoute:
+    AuthRecruitApplicantsDocumentRubricsIndexRoute,
   AuthRecruitMailNewIndexRoute: AuthRecruitMailNewIndexRoute,
   AuthRecruitSchedulesNewIndexRoute: AuthRecruitSchedulesNewIndexRoute,
   AuthRecruitApplicantsApplicantIdEvalRouteRoute:
