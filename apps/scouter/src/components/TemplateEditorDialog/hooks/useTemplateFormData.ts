@@ -32,6 +32,20 @@ const defaultFormData: TemplateFormData = {
       isDifferentPerPerson: true,
       attributeKey: 'applicant.name',
     },
+    {
+      name: '면접 일시',
+      id: uuidv4(),
+      type: 'INTERVIEW_TIME',
+      isDefault: true,
+      isDifferentPerPerson: true,
+    },
+    {
+      name: '면접 장소',
+      id: uuidv4(),
+      type: 'INTERVIEW_LOCATION',
+      isDefault: true,
+      isDifferentPerPerson: true,
+    },
   ],
   attachments: [],
 };

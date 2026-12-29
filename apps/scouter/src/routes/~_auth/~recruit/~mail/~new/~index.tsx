@@ -1,7 +1,7 @@
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { PageLayout } from '@yourssu-inhouse/exterior/layout';
-import { Button } from '@yourssu-inhouse/interior';
+import { Button, useToast } from '@yourssu-inhouse/interior';
 import { overlay } from 'overlay-kit';
 import { Suspense, useCallback, useState } from 'react';
 import { z } from 'zod';
@@ -22,8 +22,10 @@ import { applicantsOption } from '@/apis/applicants/query';
 import { mailsQueryKeys, mailTemplateDetailOption } from '@/apis/mails/query';
 import { activeMembersOption, meOption } from '@/apis/members/query';
 import { partsOption } from '@/apis/parts/query';
+import { interviewSchedulesOption } from '@/apis/schedule/query';
 import { semestersNowOption } from '@/apis/semesters/query';
 import { useTemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
+import { getInterviewValues } from '@/components/TemplateEditorDialog/utils/interviewVariable';
 import { useSearchState } from '@/hooks/useSearchState';
 import { MailEditPaper } from '@/routes/~_auth/~recruit/~mail/~new/components/MailEditPaper';
 import { MailPreview } from '@/routes/~_auth/~recruit/~mail/~new/components/MailPreview';
@@ -41,6 +43,9 @@ import { useMailValidation } from '@/routes/~_auth/~recruit/~mail/~new/hooks/use
 import { MailAnalyticsContext, useMailAnalytics } from '@/routes/~_auth/~recruit/~mail/analytics';
 import { useLoadTemplate } from '@/routes/~_auth/~recruit/~mail/hooks/useLoadTemplate';
 
+const isInterviewVariable = (type: VariableTypeName) =>
+  type === 'INTERVIEW_TIME' || type === 'INTERVIEW_LOCATION';
+
 const MailContent = ({
   initialTemplate,
   loadTemplateLoading,
@@ -52,6 +57,7 @@ const MailContent = ({
 }) => {
   const { mailSelection } = useMailSelectionContext();
   const trackMailEvent = useMailAnalytics();
+  const toast = useToast();
   const [formData] = useTemplateFormData(initialTemplate);
 
   const { data: parts } = useSuspenseQuery(partsOption());
@@ -68,6 +74,20 @@ const MailContent = ({
   );
 
   const [receivers, setReceivers] = useState(applicants);
+
+  // 폼에는 사용하지 않은 기본 변수도 있어 저장된 템플릿을 기준으로 조회한다.
+  const needsInterview = initialTemplate.variables.some(({ type }) => isInterviewVariable(type));
+  const schedules = useQuery({
+    ...interviewSchedulesOption({ partId: selectedPart?.partId }),
+    enabled: needsInterview,
+    throwOnError: false,
+    select: getInterviewValues,
+  });
+  const getInterview = (name: string) => {
+    const receiver = receivers.find((applicant) => applicant.name === name);
+    return receiver && schedules.data?.[receiver.applicantId];
+  };
+
   const [bccMembers, setBccMembers] = useState(
     activeMembers.filter((m) => {
       const isSelectedPartMember = m.parts.some((p) => p.part === mailSelection.partName);
@@ -83,6 +103,11 @@ const MailContent = ({
   const [variableTab, setVariableTab] = useState<VariableTab>('전체');
 
   const handleVariableClick = (type: VariableTypeName) => {
+    if (isInterviewVariable(type)) {
+      showInterviewError?.();
+      return;
+    }
+
     const map = {
       APPLICANT: '사람',
       DATE: '날짜',
@@ -92,16 +117,19 @@ const MailContent = ({
       PERSON: '사람',
       TEXT: '텍스트',
       PARTNAME: '전체',
-    } as const satisfies Record<VariableTypeName, VariableTab>;
+    } as const satisfies Record<typeof type, VariableTab>;
 
     setVariableTab(map[type]);
   };
 
-  const { isSendDisabled, warningMessage } = useMailValidation({
+  const { isSendDisabled, warningMessage, interviewError } = useMailValidation({
     formData,
     receivers,
+    schedules: needsInterview ? schedules : undefined,
     variableValues,
   });
+
+  const showInterviewError = interviewError ? () => toast.error(interviewError) : undefined;
 
   const handleTestSend = async () => {
     overlay.open(({ isOpen, close }) => (
@@ -137,7 +165,7 @@ const MailContent = ({
   };
 
   return (
-    <VariableContext.Provider value={{ setVariableValue, variableValues }}>
+    <VariableContext.Provider value={{ getInterview, setVariableValue, variableValues }}>
       <PageLayout.Content
         maxWidth="full"
         right={
@@ -146,13 +174,18 @@ const MailContent = ({
             <div className="flex gap-2">
               <Button
                 disabled={isSendDisabled}
-                onClick={handleTestSend}
+                onClick={showInterviewError ?? handleTestSend}
                 size="lg"
                 variant="subPrimary"
               >
                 테스트 발송하기
               </Button>
-              <Button disabled={isSendDisabled} onClick={handleSend} size="lg" variant="primary">
+              <Button
+                disabled={isSendDisabled}
+                onClick={showInterviewError ?? handleSend}
+                size="lg"
+                variant="primary"
+              >
                 발송하기
               </Button>
             </div>

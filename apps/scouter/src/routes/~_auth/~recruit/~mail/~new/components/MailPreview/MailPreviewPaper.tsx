@@ -31,7 +31,7 @@ export const MailPreviewPaper = ({
   onLoadTemplate,
   onVariableClick,
 }: MailPreviewPaperProps) => {
-  const { variableValues } = useVariableContext();
+  const { variableValues, getInterview } = useVariableContext();
   const { mailSelection } = useMailSelectionContext();
 
   return (
@@ -51,8 +51,10 @@ export const MailPreviewPaper = ({
         tabs={applicantNames}
       >
         {({ tab }) => {
+          const interview = getInterview(tab);
           const currentHtml = renderBodyHtml(formData.content, formData.variables, variableValues, {
             recipientName: tab,
+            interview,
             partName: mailSelection.partName ?? undefined,
           });
           const currentSubjectHtml = renderSubjectHtml(
@@ -61,6 +63,7 @@ export const MailPreviewPaper = ({
             variableValues,
             {
               recipientName: tab,
+              interview,
               partName: mailSelection.partName ?? undefined,
             },
           );

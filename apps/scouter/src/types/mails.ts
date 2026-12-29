@@ -21,4 +21,6 @@ export const variableTypeNameKo = {
   LINK: '링크',
   APPLICANT: '사람/지원자',
   PARTNAME: '텍스트/파트명',
+  INTERVIEW_TIME: '면접 일시',
+  INTERVIEW_LOCATION: '면접 장소',
 } as const satisfies Record<VariableTypeName, string>;
