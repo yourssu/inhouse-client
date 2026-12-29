@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PageLayout } from '@yourssu-inhouse/exterior/layout';
 import { useSetStateSelector } from '@yourssu-inhouse/inhouse-react/hooks';
 import { objectKeys } from '@yourssu-inhouse/inhouse-utils/object';
-import { ChipTab } from '@yourssu-inhouse/interior';
+import { ChipTabPrimitive } from '@yourssu-inhouse/interior';
 import { InlineButton } from '@yourssu-inhouse/interior';
 import { SearchField } from '@yourssu-inhouse/interior';
 import { Table } from '@yourssu-inhouse/interior';
@@ -26,7 +26,6 @@ import { applicantTabs } from '@/routes/~_auth/~recruit/~applicants/type';
 import { formatRecruitingSemester } from '@/utils/semester';
 
 const applicantTabNamesEn = objectKeys(applicantTabs);
-const applicantTabNamesKo = applicantTabNamesEn.map((nameEn) => applicantTabs[nameEn].name);
 
 const RouteComponent = () => {
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
@@ -54,11 +53,9 @@ const RouteComponent = () => {
   return (
     <ApplicantsAnalyticsContext.Provider value={trackApplicantsEvent}>
       <PageLayout.Content title="지원자">
-        <ChipTab
-          onTabChange={(nameKo) => {
-            const nextTab = applicantTabNamesEn.find(
-              (nameEn) => applicantTabs[nameEn].name === nameKo,
-            );
+        <ChipTabPrimitive
+          onTabChange={(value) => {
+            const nextTab = applicantTabNamesEn.find((name) => name === value);
 
             if (nextTab && nextTab !== search.t) {
               trackApplicantsEvent('applicant_tab_selected', { current_tab: nextTab });
@@ -66,73 +63,73 @@ const RouteComponent = () => {
               setters.page(undefined);
             }
           }}
-          tab={applicantTabs[search.t].name}
-          tabs={applicantTabNamesKo}
+          tab={search.t}
         >
-          {() => (
-            <div className="flex flex-[1_1_0] gap-4 pt-3.5">
-              <Paper className="block h-fit min-w-180 grow px-3 pt-1 pb-3">
-                <div className="mb-2 pt-3">
-                  <div className="flex items-center gap-4 px-1">
-                    <SearchField
-                      className="w-60"
-                      onChange={(v) => {
-                        const hasSearchQuery = keyword.length > 0;
-                        const nextHasSearchQuery = v.length > 0;
+          {applicantTabNamesEn.map((name) => (
+            <ChipTabPrimitive.Item key={name} value={name}>
+              {applicantTabs[name].name}
+            </ChipTabPrimitive.Item>
+          ))}
+        </ChipTabPrimitive>
+        <div className="flex flex-[1_1_0] gap-4 pt-3.5">
+          <Paper className="block h-fit min-w-180 grow px-3 pt-1 pb-3">
+            <div className="mb-2 pt-3">
+              <div className="flex items-center gap-4 px-1">
+                <SearchField
+                  className="w-60"
+                  onChange={(v) => {
+                    const hasSearchQuery = keyword.length > 0;
+                    const nextHasSearchQuery = v.length > 0;
 
-                        if (hasSearchQuery !== nextHasSearchQuery) {
-                          trackApplicantsEvent('applicant_filter_changed', {
-                            current_tab: search.t,
-                            has_search_query: nextHasSearchQuery,
-                            ...(selectedPart === undefined
-                              ? {}
-                              : { selected_part: selectedPart.partName }),
-                            ...(search.partId === undefined
-                              ? {}
-                              : { selected_part_id: search.partId }),
-                            selected_semester: currentSemesterLabel,
-                          });
-                        }
+                    if (hasSearchQuery !== nextHasSearchQuery) {
+                      trackApplicantsEvent('applicant_filter_changed', {
+                        current_tab: search.t,
+                        has_search_query: nextHasSearchQuery,
+                        ...(selectedPart === undefined
+                          ? {}
+                          : { selected_part: selectedPart.partName }),
+                        ...(search.partId === undefined ? {} : { selected_part_id: search.partId }),
+                        selected_semester: currentSemesterLabel,
+                      });
+                    }
 
-                        setters.search(v);
-                        setters.page(undefined);
-                        setKeyword(v);
-                      }}
-                      placeholder="이름으로 검색"
-                      size="md"
-                      value={keyword}
-                      variant="outline"
-                    />
-                    {search.partId && (
-                      <InlineButton
-                        className="text-violet600 text-sm font-medium underline"
-                        onClick={() => {
-                          trackApplicantsEvent('applicant_filter_changed', {
-                            current_tab: search.t,
-                            has_search_query: keyword.length > 0,
-                            selected_semester: currentSemesterLabel,
-                          });
-                          setters.partId(undefined);
-                          setters.page(undefined);
-                        }}
-                      >
-                        필터 제거하기
-                      </InlineButton>
-                    )}
-                  </div>
-                </div>
-                <Suspense fallback={<Table.Skeleton count={10} />}>
-                  <ApplicantsTable
-                    searchKeyword={keyword}
-                    selectedSemester={currentSemesterLabel}
-                    semesterId={currentSemester.semesterId}
-                    tab={search.t}
-                  />
-                </Suspense>
-              </Paper>
+                    setters.search(v);
+                    setters.page(undefined);
+                    setKeyword(v);
+                  }}
+                  placeholder="이름으로 검색"
+                  size="md"
+                  value={keyword}
+                  variant="outline"
+                />
+                {search.partId && (
+                  <InlineButton
+                    className="text-violet600 text-sm font-medium underline"
+                    onClick={() => {
+                      trackApplicantsEvent('applicant_filter_changed', {
+                        current_tab: search.t,
+                        has_search_query: keyword.length > 0,
+                        selected_semester: currentSemesterLabel,
+                      });
+                      setters.partId(undefined);
+                      setters.page(undefined);
+                    }}
+                  >
+                    필터 제거하기
+                  </InlineButton>
+                )}
+              </div>
             </div>
-          )}
-        </ChipTab>
+            <Suspense fallback={<Table.Skeleton count={10} />}>
+              <ApplicantsTable
+                searchKeyword={keyword}
+                selectedSemester={currentSemesterLabel}
+                semesterId={currentSemester.semesterId}
+                tab={search.t}
+              />
+            </Suspense>
+          </Paper>
+        </div>
       </PageLayout.Content>
     </ApplicantsAnalyticsContext.Provider>
   );
