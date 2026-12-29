@@ -1,3 +1,4 @@
+import { WheelPicker, WheelPickerWrapper } from '@ncdai/react-wheel-picker';
 import { Button, DatePicker, Popover } from '@yourssu-inhouse/interior';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { MdAccessTime } from 'react-icons/md';
@@ -90,8 +91,18 @@ export const DateTimeField = ({ value, onChange, ...props }: TimeFieldProps) => 
   );
 };
 
-const hourLimit = 24;
-const minuteLimit = 60;
+const createTimeOptions = (limit: number) => {
+  const values = Array.from({ length: limit }, (_, index) => {
+    const value = String(index).padStart(2, '0');
+    return { label: value, value };
+  });
+
+  // 미입력 상태와 00을 구분하고, 값을 고른 뒤에는 숫자만 순환한다.
+  return { limit, values, withPlaceholder: [{ label: '–', value: '' }, ...values] };
+};
+
+const hours = createTimeOptions(24);
+const minutes = createTimeOptions(60);
 
 interface TimeSelectionProps {
   initialValue: string;
@@ -103,12 +114,12 @@ const TimeSelection = ({ initialValue, onApply }: TimeSelectionProps) => {
   const [initialHour, initialMinute = ''] = initialValue.split(':');
   const [hour, setHour] = useState(initialHour);
   const [minute, setMinute] = useState(initialMinute);
-  const isHourInvalid = Number(hour) >= hourLimit;
-  const isMinuteInvalid = Number(minute) >= minuteLimit;
+  const isHourInvalid = Number(hour) >= hours.limit;
+  const isMinuteInvalid = Number(minute) >= minutes.limit;
   const canApply = hour !== '' && minute !== '' && !isHourInvalid && !isMinuteInvalid;
 
   return (
-    <form>
+    <form className="text-neutral">
       <div className="flex items-center justify-between">
         <strong className="text-15">시간 선택</strong>
         <span className="text-neutralMuted text-xs">24시간제</span>
@@ -117,16 +128,16 @@ const TimeSelection = ({ initialValue, onApply }: TimeSelectionProps) => {
         <TimeColumn
           isInvalid={isHourInvalid}
           label="시"
-          limit={hourLimit}
           onChange={setHour}
+          options={hours}
           value={hour}
         />
         <span className="mt-7 font-bold">:</span>
         <TimeColumn
           isInvalid={isMinuteInvalid}
           label="분"
-          limit={minuteLimit}
           onChange={setMinute}
+          options={minutes}
           value={minute}
         />
       </div>
@@ -165,14 +176,13 @@ const TimeSelection = ({ initialValue, onApply }: TimeSelectionProps) => {
 interface TimeColumnProps {
   isInvalid: boolean;
   label: '분' | '시';
-  limit: number;
   onChange: (value: string) => void;
+  options: ReturnType<typeof createTimeOptions>;
   value: string;
 }
 
-const TimeColumn = ({ label, limit, value, onChange, isInvalid }: TimeColumnProps) => {
+const TimeColumn = ({ label, options, value, onChange, isInvalid }: TimeColumnProps) => {
   const selected = value && !isInvalid ? value.padStart(2, '0') : '';
-  const options = getTimeOptions(limit, selected);
 
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     const next = event.target.value;
@@ -196,42 +206,22 @@ const TimeColumn = ({ label, limit, value, onChange, isInvalid }: TimeColumnProp
           value={value}
         />
       </label>
-      <div
-        className="border-grey200 relative flex h-36 [scrollbar-width:none] flex-col overflow-y-auto rounded-lg border p-1"
-        tabIndex={-1}
-      >
-        {options.map((option) => (
-          <button
-            aria-label={option + label}
-            aria-pressed={option === selected}
-            className="hover:bg-grey50 aria-pressed:bg-violet50 aria-pressed:text-violet500 h-6.5 shrink-0 rounded-lg text-sm font-semibold"
-            key={option}
-            onClick={() => onChange(option)}
-            ref={option === selected ? centerSelectedOption : undefined}
-            tabIndex={-1}
-            type="button"
-          >
-            {option}
-          </button>
-        ))}
-      </div>
+      <WheelPickerWrapper className="border-grey200 focus-within:border-violet500 h-36 items-center! rounded-lg border px-1 [&_li]:before:hidden!">
+        <WheelPicker
+          classNames={{
+            highlightItem: 'text-violet500 dark:text-violet800 text-sm font-semibold',
+            highlightWrapper: 'bg-violet50 rounded-lg',
+            optionItem: 'font-semibold',
+          }}
+          infinite
+          onValueChange={onChange}
+          optionItemHeight={28}
+          options={selected ? options.values : options.withPlaceholder}
+          scrollSensitivity={64}
+          value={selected}
+          visibleCount={16}
+        />
+      </WheelPickerWrapper>
     </div>
   );
-};
-
-// 00분을 선택해도 58, 59, 00, 01, 02 순으로 보이도록 목록의 시작점을 옮긴다.
-const getTimeOptions = (limit: number, selected: string) => {
-  const middleIndex = limit / 2;
-  const start = selected ? Number(selected) - middleIndex : 0;
-  return Array.from({ length: limit }, (_, index) =>
-    String((start + index + limit) % limit).padStart(2, '0'),
-  );
-};
-
-const centerSelectedOption = (button: HTMLButtonElement | null) => {
-  const list = button?.parentElement;
-  if (!button || !list) {
-    return;
-  }
-  list.scrollTop = button.offsetTop - (list.clientHeight - button.offsetHeight) / 2;
 };

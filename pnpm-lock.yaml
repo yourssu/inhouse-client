@@ -316,6 +316,9 @@ importers:
       '@hookform/resolvers':
         specifier: ^5.4.0
         version: 5.4.0(react-hook-form@7.82.0(react@19.2.7))
+      '@ncdai/react-wheel-picker':
+        specifier: 1.2.4
+        version: 1.2.4(react@19.2.7)
       '@radix-ui/react-collapsible':
         specifier: ^1.1.17
         version: 1.1.17(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -1708,6 +1711,11 @@ packages:
   '@mswjs/interceptors@0.41.9':
     resolution: {integrity: sha512-VVPPgHyQ6ShqnrmDWuxjmUIsO9gWyOZFmuOfLd9LfBGQJwZfy0gvv9pbHSJuoFNIYC7ZDX9aoFwowjcdSC4E8w==}
     engines: {node: '>=18'}
+
+  '@ncdai/react-wheel-picker@1.2.4':
+    resolution: {integrity: sha512-yLVzzQVWPmSQfmEy1DHylfDhucslIj9VnwAJRpP4OOJQsx/ChHeU8ErSZ3tsom8cCEqW40efexfXe695RiDyew==}
+    peerDependencies:
+      react: ^16.8 || ^17.0 || ^18.0 || ^19.0.0 || ^19.0.0-rc
 
   '@open-draft/deferred-promise@2.2.0':
     resolution: {integrity: sha512-CecwLWx3rhxVQF6V4bAgPS5t+So2sTbPgAzafKkVizyi7tlwpcFpdFqq+wqF2OwNBmqFuu6tOyouTuxgpMfzmA==}
@@ -5867,6 +5875,10 @@ snapshots:
       is-node-process: 1.2.0
       outvariant: 1.4.3
       strict-event-emitter: 0.5.1
+
+  '@ncdai/react-wheel-picker@1.2.4(react@19.2.7)':
+    dependencies:
+      react: 19.2.7
 
   '@open-draft/deferred-promise@2.2.0': {}
 
