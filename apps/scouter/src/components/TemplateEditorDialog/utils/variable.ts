@@ -1,8 +1,12 @@
 import { format } from 'date-fns';
 
+import type { DetailVariable, VariableTypeName } from '@/apis/mails/schema';
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
 
-import { type DetailVariable, type VariableTypeName } from '@/apis/mails/schema';
+import {
+  isLinkValue,
+  type VariableValueType,
+} from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/type';
 
 export const isDefaultVariable = (type: VariableTypeName) =>
   type === 'APPLICANT' || type === 'PARTNAME';
@@ -16,6 +20,7 @@ export const toVariable = (detail: DetailVariable): VariableItem => ({
   attributeKey: detail.attributeKey,
 });
 
+// 서버의 {{var-id}}를 편집기가 사용하는 변수 칩으로 변환한다.
 export const parseBodyHtml = (html: string, variables: VariableItem[]) => {
   return html.replace(/{{var-([a-zA-Z0-9-]+)}}/g, (match, uuid) => {
     const variable = variables.find((v) => v.id === uuid);
@@ -84,11 +89,39 @@ export const serializeSubject = (html: string) => {
   return doc.body.textContent ?? '';
 };
 
+interface RenderOptions {
+  partName?: string;
+  recipientName?: string;
+}
+
+const getVariableValue = (
+  variable: VariableItem,
+  variableValues: Record<string, VariableValueType>,
+  options: RenderOptions,
+) => {
+  if (variable.type === 'APPLICANT') {
+    return options.recipientName;
+  }
+  if (variable.type === 'PARTNAME') {
+    return options.partName;
+  }
+
+  const key =
+    variable.isDifferentPerPerson && options.recipientName
+      ? `${variable.id}_${options.recipientName}`
+      : variable.id;
+  const value = variableValues[key];
+  if (!(value instanceof Date)) {
+    return value;
+  }
+  return format(value, 'yyyy년 MM월 dd일');
+};
+
 export const renderSubject = (
   subject: string,
   variables: VariableItem[],
-  variableValues: Record<string, any>,
-  options: { partName?: string; recipientName?: string } = {},
+  variableValues: Record<string, VariableValueType>,
+  options: RenderOptions = {},
 ) => {
   return subject.replace(/{{var-([a-zA-Z0-9-]+)}}/g, (match, id) => {
     const variable = variables.find((v) => v.id === id);
@@ -96,28 +129,8 @@ export const renderSubject = (
       return match;
     }
 
-    if (variable.isDefault) {
-      if (variable.type === 'APPLICANT') {
-        return options.recipientName ?? match;
-      }
-      if (variable.type === 'PARTNAME') {
-        return options.partName ?? match;
-      }
-    }
-
-    const key =
-      variable.isDifferentPerPerson && options.recipientName
-        ? `${id}_${options.recipientName}`
-        : id;
-    const value = variableValues[key];
-
-    if (value instanceof Date) {
-      return format(value, 'yyyy년 MM월 dd일');
-    }
-    if (variable.type === 'LINK' && value && typeof value === 'object') {
-      return (value as { url?: string }).url ?? match;
-    }
-    return value ? String(value) : match;
+    const value = getVariableValue(variable, variableValues, options);
+    return typeof value === 'string' ? value : value?.url || match;
   });
 };
 
@@ -126,8 +139,8 @@ export const renderSubject = (
 export const renderSubjectHtml = (
   subject: string,
   variables: VariableItem[],
-  variableValues: Record<string, any>,
-  options: { partName?: string; recipientName?: string } = {},
+  variableValues: Record<string, VariableValueType>,
+  options: RenderOptions = {},
 ) => {
   return renderBodyHtml(parseBodyHtml(subject, variables), variables, variableValues, options);
 };
@@ -135,8 +148,8 @@ export const renderSubjectHtml = (
 export const renderBodyHtml = (
   html: string,
   variables: VariableItem[],
-  variableValues: Record<string, any>,
-  options: { partName?: string; recipientName?: string } = {},
+  variableValues: Record<string, VariableValueType>,
+  options: RenderOptions = {},
 ) => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
@@ -147,63 +160,21 @@ export const renderBodyHtml = (
     const variable = variables.find((v) => v.id === id);
     const displayName = variable?.name ?? span.getAttribute('label') ?? '알 수 없는 변수';
 
-    let isResolved = false;
-    let valueStr = '';
-
-    if (id && variable) {
-      if (variable.isDefault) {
-        if (variable.type === 'APPLICANT') {
-          if (options.recipientName) {
-            valueStr = options.recipientName;
-            isResolved = true;
-          }
-        } else if (variable.type === 'PARTNAME') {
-          if (options.partName) {
-            valueStr = options.partName;
-            isResolved = true;
-          }
-        }
-      } else {
-        const key =
-          variable.isDifferentPerPerson && options.recipientName
-            ? `${id}_${options.recipientName}`
-            : id;
-        const value = variableValues[key];
-
-        if (value) {
-          if (value instanceof Date) {
-            valueStr = format(value, 'yyyy년 MM월 dd일');
-            isResolved = true;
-          } else if (variable.type !== 'LINK') {
-            valueStr = String(value);
-            isResolved = true;
-          }
-        }
-      }
+    const value = variable && getVariableValue(variable, variableValues, options);
+    if (variable?.type === 'LINK' && isLinkValue(value) && value.url) {
+      const a = doc.createElement('a');
+      a.href = value.url.startsWith('http') ? value.url : `https://${value.url}`;
+      a.target = '_blank';
+      a.rel = 'noreferrer noopener';
+      a.style.color = '#3182F6';
+      a.style.textDecoration = 'underline';
+      a.style.wordBreak = 'break-all';
+      a.textContent = value.text || value.url;
+      span.replaceWith(a);
+      return;
     }
 
-    if (variable?.type === 'LINK') {
-      const key =
-        variable.isDifferentPerPerson && options.recipientName
-          ? `${id}_${options.recipientName}`
-          : id;
-      const linkValue = key ? variableValues[key] : undefined;
-
-      if (linkValue && typeof linkValue === 'object' && linkValue.url) {
-        const a = doc.createElement('a');
-        a.href = linkValue.url.startsWith('http') ? linkValue.url : `https://${linkValue.url}`;
-        a.target = '_blank';
-        a.rel = 'noreferrer noopener';
-        a.style.color = '#3182F6';
-        a.style.textDecoration = 'underline';
-        a.style.wordBreak = 'break-all';
-        a.textContent = linkValue.text || linkValue.url;
-        span.replaceWith(a);
-        return;
-      }
-    }
-
-    if (!isResolved) {
+    if (!value || typeof value !== 'string') {
       const chip = doc.createElement('span');
       const isDifferent =
         variable?.isDifferentPerPerson ?? span.getAttribute('isDifferentPerPerson') === 'true';
@@ -219,7 +190,7 @@ export const renderBodyHtml = (
       return;
     }
 
-    span.replaceWith(valueStr);
+    span.replaceWith(value);
   });
 
   doc.body.querySelectorAll('div').forEach((div) => {
