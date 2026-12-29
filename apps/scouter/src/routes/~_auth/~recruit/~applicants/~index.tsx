@@ -1,7 +1,6 @@
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { PageLayout } from '@yourssu-inhouse/exterior/layout';
-import { useSetStateSelector } from '@yourssu-inhouse/inhouse-react/hooks';
 import { objectKeys } from '@yourssu-inhouse/inhouse-utils/object';
 import { ChipTabPrimitive } from '@yourssu-inhouse/interior';
 import { InlineButton } from '@yourssu-inhouse/interior';
@@ -30,12 +29,6 @@ const applicantTabNamesEn = objectKeys(applicantTabs);
 const RouteComponent = () => {
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
   const [keyword, setKeyword] = useState<string>(search.search ?? '');
-  const setters = {
-    t: useSetStateSelector(setSearch, 't'),
-    page: useSetStateSelector(setSearch, 'page'),
-    partId: useSetStateSelector(setSearch, 'partId'),
-    search: useSetStateSelector(setSearch, 'search'),
-  };
 
   const [{ data: parts }, { data: currentSemester }] = useSuspenseQueries({
     queries: [partsOption(), semestersNowOption()],
@@ -59,8 +52,7 @@ const RouteComponent = () => {
 
             if (nextTab && nextTab !== search.t) {
               trackApplicantsEvent('applicant_tab_selected', { current_tab: nextTab });
-              setters.t(nextTab);
-              setters.page(undefined);
+              setSearch((prev) => ({ ...prev, t: nextTab, page: undefined }));
             }
           }}
           tab={search.t}
@@ -93,8 +85,7 @@ const RouteComponent = () => {
                       });
                     }
 
-                    setters.search(v);
-                    setters.page(undefined);
+                    setSearch((prev) => ({ ...prev, search: v, page: undefined }));
                     setKeyword(v);
                   }}
                   placeholder="이름으로 검색"
@@ -111,8 +102,7 @@ const RouteComponent = () => {
                         has_search_query: keyword.length > 0,
                         selected_semester: currentSemesterLabel,
                       });
-                      setters.partId(undefined);
-                      setters.page(undefined);
+                      setSearch((prev) => ({ ...prev, partId: undefined, page: undefined }));
                     }}
                   >
                     필터 제거하기

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Lottie } from '@toss/lottie';
-import { useDelayedValue, useSetStateSelector } from '@yourssu-inhouse/inhouse-react/hooks';
+import { useDelayedValue } from '@yourssu-inhouse/inhouse-react/hooks';
 import { objectValues } from '@yourssu-inhouse/inhouse-utils/object';
 import { Badge, Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
@@ -35,10 +35,6 @@ export const ApplicantsTable = ({
 }: ApplicantsTableProps) => {
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
   const trackApplicantsEvent = useApplicantsAnalytics();
-  const setters = {
-    page: useSetStateSelector(setSearch, 'page'),
-    partId: useSetStateSelector(setSearch, 'partId'),
-  };
 
   const { data: parts } = useSuspenseQuery(partsOption());
   const part = parts.find(({ partId }) => partId === search.partId);
@@ -81,8 +77,7 @@ export const ApplicantsTable = ({
     }
 
     startTransition(() => {
-      setters.partId(part.partId);
-      setters.page(undefined);
+      setSearch((prev) => ({ ...prev, partId: part.partId, page: undefined }));
     });
   };
 
@@ -143,7 +138,11 @@ export const ApplicantsTable = ({
         />
       )}
       <div className="mt-5 flex w-full justify-end">
-        <Pagination currentPage={page} onPageChange={setters.page} totalPages={totalPages} />
+        <Pagination
+          currentPage={page}
+          onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
+          totalPages={totalPages}
+        />
       </div>
     </>
   );
