@@ -92,7 +92,10 @@ const getInterviewError = (
   if (schedules.status === 'error') {
     return '면접 일정을 불러오지 못했어요.';
   }
-  if (receivers.some(({ applicantId }) => !schedules.data?.[applicantId])) {
+  if (receivers.some(({ applicantId }) => schedules.data?.[applicantId] === null)) {
+    return '면접 일정이 중복 등록된 지원자가 있어요. 일정을 확인해 주세요.';
+  }
+  if (receivers.some(({ applicantId }) => schedules.data?.[applicantId] === undefined)) {
     return '면접 일정 및 장소를 먼저 등록해 주세요.';
   }
   return null;
