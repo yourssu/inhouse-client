@@ -7,11 +7,9 @@ import type { VariableItem } from '@/components/TemplateEditorDialog/type';
 import type { VariableValueType } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/type';
 
 import { toAttachmentReferenceRequests } from '@/apis/mails';
-import {
-  isDefaultVariable,
-  renderBodyHtml,
-  renderSubject,
-} from '@/components/TemplateEditorDialog/utils/variable';
+import { isDefaultVariable } from '@/components/TemplateEditorDialog/utils/variable';
+
+import { renderBodyHtml, renderSubject } from './renderMail';
 
 const isLinkValue = (val: VariableValueType): val is { text?: string; url?: string } =>
   val != null && typeof val === 'object' && !(val instanceof Date);

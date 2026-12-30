@@ -5,12 +5,12 @@ import type { VariableTypeName } from '@/apis/mails/schema';
 import type { TemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
 
 import { Paper } from '@/components/Paper';
+import { useVariableContext } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/context';
+import { useMailSelectionContext } from '@/routes/~_auth/~recruit/~mail/~new/context';
 import {
   renderBodyHtml,
   renderSubjectHtml,
-} from '@/components/TemplateEditorDialog/utils/variable';
-import { useVariableContext } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/context';
-import { useMailSelectionContext } from '@/routes/~_auth/~recruit/~mail/~new/context';
+} from '@/routes/~_auth/~recruit/~mail/~new/utils/renderMail';
 import {
   MailPreviewBody,
   MailPreviewContent,
