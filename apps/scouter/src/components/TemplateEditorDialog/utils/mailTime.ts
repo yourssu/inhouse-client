@@ -1,4 +1,4 @@
-import { addHours } from 'date-fns';
+import { addHours, format } from 'date-fns';
 
 // 입력은 한국 표준시 기준이다. TIME만 입력할 때는 메일 API의 기준일을 사용한다.
 const KST_OFFSET = 9;
@@ -14,6 +14,9 @@ export const getCalendarDay = (value: Date) => {
 
 export const formatMailTime = (value: Date) =>
   addHours(value, KST_OFFSET).toISOString().slice(11, 16);
+
+export const formatMailDateTime = (value: Date) =>
+  `${format(getCalendarDay(value), 'yyyy년 MM월 dd일')} ${formatMailTime(value)}`;
 
 export const combineMailDateTime = (day: Date, time: Date) => {
   const kst = addHours(time, KST_OFFSET);

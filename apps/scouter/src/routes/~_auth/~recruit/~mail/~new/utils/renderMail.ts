@@ -3,7 +3,10 @@ import { format } from 'date-fns';
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
 import type { InterviewValues } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 
-import { formatMailTime, getCalendarDay } from '@/components/TemplateEditorDialog/utils/mailTime';
+import {
+  formatMailDateTime,
+  formatMailTime,
+} from '@/components/TemplateEditorDialog/utils/mailTime';
 import { parseBodyHtml } from '@/components/TemplateEditorDialog/utils/variable';
 import {
   isLinkValue,
@@ -43,7 +46,7 @@ const getVariableValue = (
     return formatMailTime(value);
   }
   if (variable.type === 'DATETIME') {
-    return `${format(getCalendarDay(value), 'yyyy년 MM월 dd일')} ${formatMailTime(value)}`;
+    return formatMailDateTime(value);
   }
   return format(value, 'yyyy년 MM월 dd일');
 };

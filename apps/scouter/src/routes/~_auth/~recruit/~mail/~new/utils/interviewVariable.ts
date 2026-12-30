@@ -1,21 +1,13 @@
 import { groupBy, mapValues } from 'es-toolkit';
 
+import { formatMailDateTime } from '@/components/TemplateEditorDialog/utils/mailTime';
+
 interface InterviewScheduleFields {
   applicantId: number;
   locationDetail?: null | string;
   locationType: string;
   startTime: string;
 }
-
-const seoulTime = new Intl.DateTimeFormat('ko-KR', {
-  timeZone: 'Asia/Seoul',
-  hourCycle: 'h23',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
 export interface InterviewValues {
   INTERVIEW_LOCATION: string;
@@ -34,7 +26,7 @@ export const getInterviewValues = (schedules: InterviewScheduleFields[]): Interv
     }
     const [{ startTime, locationType, locationDetail }] = interviews;
     return {
-      INTERVIEW_TIME: seoulTime.format(new Date(startTime)),
+      INTERVIEW_TIME: formatMailDateTime(new Date(startTime)),
       INTERVIEW_LOCATION:
         locationType === '동방' ? '학생회관 244호' : locationDetail?.trim() || locationType,
     };
