@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Lottie } from '@toss/lottie';
-import { useDelayedValue, useSetStateSelector } from '@yourssu-inhouse/inhouse-react/hooks';
+import { useDelayedValue } from '@yourssu-inhouse/inhouse-react/hooks';
 import { objectValues } from '@yourssu-inhouse/inhouse-utils/object';
 import { Badge, Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
@@ -14,10 +14,9 @@ import { useSearchState } from '@/hooks/useSearchState';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
 import { ApplicantActionMenu } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantActionMenu';
 import {
-  applicantStatesByTab,
   type ApplicantTabNameType,
+  applicantTabs,
 } from '@/routes/~_auth/~recruit/~applicants/type';
-import { applicantStateKo } from '@/types/applicants';
 import { partNameKo, type PartNameKoType } from '@/types/parts';
 import { formatSemester } from '@/utils/semester';
 
@@ -36,28 +35,28 @@ export const ApplicantsTable = ({
 }: ApplicantsTableProps) => {
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
   const trackApplicantsEvent = useApplicantsAnalytics();
-  const setters = {
-    page: useSetStateSelector(setSearch, 'page'),
-    partId: useSetStateSelector(setSearch, 'partId'),
-  };
 
   const { data: parts } = useSuspenseQuery(partsOption());
   const part = parts.find(({ partId }) => partId === search.partId);
 
   const { data: applicants } = useSuspenseQuery(
     applicantsOption({
-      states: applicantStatesByTab[tab],
       partId: search.partId,
       semesterId,
       name: useDelayedValue(searchKeyword) || undefined,
     }),
   );
 
+  const applicantRows = applicants.flatMap((applicant) => {
+    const reviewStatus = applicantTabs[tab].getStatus(applicant);
+    return reviewStatus === null ? [] : [{ applicant, reviewStatus }];
+  });
+
   const {
-    items: paginatedApplicants,
+    items: paginatedRows,
     page,
     totalPages,
-  } = usePaginatedItems(applicants, {
+  } = usePaginatedItems(applicantRows, {
     currentPage: search.page ?? 1,
     pageSize: 10,
   });
@@ -78,16 +77,15 @@ export const ApplicantsTable = ({
     }
 
     startTransition(() => {
-      setters.partId(part.partId);
-      setters.page(undefined);
+      setSearch((prev) => ({ ...prev, partId: part.partId, page: undefined }));
     });
   };
 
   return (
     <>
-      <Table className="px-3 pb-4" rowCount={paginatedApplicants.length}>
+      <Table className="px-3 pb-4" rowCount={paginatedRows.length}>
         <Table.Head>
-          <Table.Th align="left">{`지원자 목록 · ${applicants.length}명`}</Table.Th>
+          <Table.Th align="left">{`지원자 목록 · ${applicantRows.length}명`}</Table.Th>
           <Table.ThSelect
             items={objectValues(partNameKo)}
             onValueChange={onPartFilterChange}
@@ -104,7 +102,7 @@ export const ApplicantsTable = ({
           </Table.Th>
         </Table.Head>
         <Table.Body>
-          {paginatedApplicants.map((applicant) => {
+          {paginatedRows.map(({ applicant, reviewStatus }) => {
             const hasAssignment = parts.some(
               (part) => part.partId === applicant.partId && part.hasAssignment,
             );
@@ -121,7 +119,7 @@ export const ApplicantsTable = ({
                 <Table.Cell>{applicant.age}</Table.Cell>
                 <Table.Cell>
                   <Badge color="violet" size="sm">
-                    {applicantStateKo[applicant.state]}
+                    {reviewStatus}
                   </Badge>
                 </Table.Cell>
                 <Table.Cell className="w-12 min-w-12 flex-none">
@@ -132,7 +130,7 @@ export const ApplicantsTable = ({
           })}
         </Table.Body>
       </Table>
-      {paginatedApplicants.length === 0 && (
+      {paginatedRows.length === 0 && (
         <Result
           description="검색어를 변경하거나 필터를 제거해보세요."
           figure={<Lottie className="size-10" delay={0.2} json={lotties.empty} />}
@@ -142,7 +140,7 @@ export const ApplicantsTable = ({
       <div className="mt-5 flex w-full justify-end">
         <Pagination
           currentPage={page}
-          onPageChange={(page) => setters.page(page)}
+          onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
           totalPages={totalPages}
         />
       </div>
