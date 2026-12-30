@@ -8,7 +8,7 @@ import type { ApplicantTabNameType } from '@/routes/~_auth/~recruit/~applicants/
 import { useAlertDialog } from '@/hooks/useAlertDialog';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
 import { AssignmentEvalDialogContent } from '@/routes/~_auth/~recruit/~applicants/components/AssignmentEvalDialogContent';
-import { isAssignmentEvalAccessAllowed } from '@/types/applicants';
+import { getEvaluationMode, isAssignmentEvalAccessAllowed } from '@/types/applicants';
 
 interface ApplicantActionButtonProps {
   applicant: ApplicantType;
@@ -127,36 +127,27 @@ export const ApplicantActionButton = ({
         openAssignmentEvaluation,
         canEvaluateAssignment ? 'allowed' : 'blocked',
       );
-    case 'document':
-      switch (documentStatus) {
-        case 'FAILED':
-        case 'PASSED':
-          return renderAction('평가 보기', 'document_evaluation', openDocumentPage);
-        case 'IN_PROGRESS':
-        case 'WAITING':
-          return renderAction(
-            myDocumentEvaluationStatus === 'SUBMITTED' ? '평가 수정' : '서류 평가',
-            'document_evaluation',
-            openDocumentPage,
-          );
+    case 'document': {
+      const mode = getEvaluationMode(documentStatus, myDocumentEvaluationStatus === 'SUBMITTED');
+      return renderAction(
+        { create: '서류 평가', edit: '평가 수정', view: '평가 보기' }[mode],
+        'document_evaluation',
+        openDocumentPage,
+      );
+    }
+    case 'interview': {
+      if (interviewStatus === 'BEFORE') {
+        return !interviewQuestionnaireReady
+          ? renderAction('질문지 설계', 'questionnaire', openQuestionnairePage)
+          : renderAction('면접 진행', 'interview_session', openInterviewPage);
       }
-      break;
-    case 'interview':
-      switch (interviewStatus) {
-        case 'BEFORE':
-          return !interviewQuestionnaireReady
-            ? renderAction('질문지 설계', 'questionnaire', openQuestionnairePage)
-            : renderAction('면접 진행', 'interview_session', openInterviewPage);
-        case 'FAILED':
-        case 'PASSED':
-          return renderAction('평가 보기', 'interview_evaluation', openInterviewPage);
-        case 'IN_PROGRESS':
-        case 'WAITING':
-          return renderAction(
-            myInterviewEvaluationStatus === 'SUBMITTED' ? '평가 수정' : '면접 평가',
-            'interview_evaluation',
-            openInterviewPage,
-          );
-      }
+
+      const mode = getEvaluationMode(interviewStatus, myInterviewEvaluationStatus === 'SUBMITTED');
+      return renderAction(
+        { create: '면접 평가', edit: '평가 수정', view: '평가 보기' }[mode],
+        'interview_evaluation',
+        openInterviewPage,
+      );
+    }
   }
 };
