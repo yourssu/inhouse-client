@@ -1,16 +1,11 @@
 import { WheelPicker, WheelPickerWrapper } from '@ncdai/react-wheel-picker';
-import { Button, DatePicker, Popover } from '@yourssu-inhouse/interior';
+import { Button, Popover } from '@yourssu-inhouse/interior';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { MdAccessTime } from 'react-icons/md';
 
-import {
-  combineMailDateTime,
-  createMailTime,
-  formatMailTime,
-  getCalendarDay,
-} from '@/components/TemplateEditorDialog/utils/mailTime';
+import { createMailTime, formatMailTime } from '@/components/TemplateEditorDialog/utils/mailTime';
 
-interface TimeFieldProps {
+export interface TimeFieldProps {
   disabled?: boolean;
   label: string;
   onChange: (value: Date | undefined) => void;
@@ -50,44 +45,6 @@ export const TimeField = ({ label, disabled, value, onChange }: TimeFieldProps) 
         <TimeSelection initialValue={formatted} onApply={onChange} />
       </Popover.Content>
     </Popover>
-  );
-};
-
-interface DateTimeDraft {
-  day?: Date;
-  time?: Date;
-}
-
-export const DateTimeField = ({ value, onChange, ...props }: TimeFieldProps) => {
-  // 날짜와 시간이 모두 있어야 폼에 저장한다. 한쪽만 입력한 값은 이 필드에서만 보관한다.
-  const [draft, setDraft] = useState<DateTimeDraft>({});
-  const day = value ? getCalendarDay(value) : draft.day;
-  const time = value ?? draft.time;
-
-  const handleChange = (next: DateTimeDraft) => {
-    if (next.day && next.time) {
-      onChange(combineMailDateTime(next.day, next.time));
-      return;
-    }
-
-    setDraft(next);
-    if (value) {
-      onChange(undefined);
-    }
-  };
-
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <DatePicker
-        className="w-full"
-        disabled={props.disabled}
-        onChange={(day) => handleChange({ day, time })}
-        size="lg"
-        value={day ?? null}
-        variant="outline"
-      />
-      <TimeField {...props} onChange={(time) => handleChange({ day, time })} value={time} />
-    </div>
   );
 };
 
