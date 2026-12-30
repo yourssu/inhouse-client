@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import type { ApplicantType } from '@/apis/applicants/schema';
 import type { TemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
-import type { InterviewsByApplicant } from '@/components/TemplateEditorDialog/utils/interviewVariable';
+import type { InterviewsByApplicant } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 
 import {
   isLinkValue,

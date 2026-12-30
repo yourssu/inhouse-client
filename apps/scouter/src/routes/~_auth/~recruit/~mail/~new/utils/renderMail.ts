@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
-import type { InterviewValues } from '@/components/TemplateEditorDialog/utils/interviewVariable';
+import type { InterviewValues } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 
 import { formatMailTime, getCalendarDay } from '@/components/TemplateEditorDialog/utils/mailTime';
 import { parseBodyHtml } from '@/components/TemplateEditorDialog/utils/variable';

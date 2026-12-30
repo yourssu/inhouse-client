@@ -25,7 +25,6 @@ import { partsOption } from '@/apis/parts/query';
 import { interviewSchedulesOption } from '@/apis/schedule/query';
 import { semestersNowOption } from '@/apis/semesters/query';
 import { useTemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
-import { getInterviewValues } from '@/components/TemplateEditorDialog/utils/interviewVariable';
 import { useSearchState } from '@/hooks/useSearchState';
 import { MailEditPaper } from '@/routes/~_auth/~recruit/~mail/~new/components/MailEditPaper';
 import { MailPreview } from '@/routes/~_auth/~recruit/~mail/~new/components/MailPreview';
@@ -40,6 +39,7 @@ import {
   useMailSelectionContext,
 } from '@/routes/~_auth/~recruit/~mail/~new/context';
 import { useMailValidation } from '@/routes/~_auth/~recruit/~mail/~new/hooks/useMailValidation';
+import { getInterviewValues } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 import { MailAnalyticsContext, useMailAnalytics } from '@/routes/~_auth/~recruit/~mail/analytics';
 import { useLoadTemplate } from '@/routes/~_auth/~recruit/~mail/hooks/useLoadTemplate';
 
