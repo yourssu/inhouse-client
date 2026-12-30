@@ -38,7 +38,7 @@ export const DateTimeField = ({ label, disabled, value, onChange }: TimeFieldPro
         disabled={disabled}
         onChange={(day) => handleChange({ day, time })}
         size="lg"
-        value={day ?? null}
+        value={day}
         variant="outline"
       />
       <TimeField
