@@ -37,14 +37,14 @@ export const TimeField = ({ label, disabled, value, onChange }: TimeFieldProps) 
           ref={triggerRef}
           type="button"
         >
-          {formatted || <span className="text-neutralSubtle">시:분</span>}
+          {formatted || <span className="text-neutralDisabled">시:분</span>}
           <MdAccessTime size={18} />
         </button>
       </Popover.Trigger>
       <Popover.Content
         align="end"
         aria-label="시간 선택"
-        className="max-h-[calc(var(--radix-popover-content-available-height)-8px)] w-62 overflow-y-auto"
+        className="flex max-h-[calc(var(--radix-popover-content-available-height)-8px)] w-62 flex-col overflow-y-auto"
         onCloseWithOutside={handleCloseOutside}
       >
         <TimeSelection initialValue={formatted} onApply={onChange} />
@@ -119,12 +119,12 @@ const TimeSelection = ({ initialValue, onApply }: TimeSelectionProps) => {
   const canApply = hour !== '' && minute !== '' && !isHourInvalid && !isMinuteInvalid;
 
   return (
-    <form className="text-neutral">
+    <form className="text-neutral flex min-h-0 flex-col">
       <div className="flex items-center justify-between">
         <strong className="text-15">시간 선택</strong>
         <span className="text-neutralMuted text-xs">24시간제</span>
       </div>
-      <div className="my-2 flex gap-1">
+      <div className="my-2 flex min-h-26 gap-1">
         <TimeColumn
           isInvalid={isHourInvalid}
           label="시"
@@ -215,11 +215,11 @@ const TimeColumn = ({ label, options, value, onChange, isInvalid }: TimeColumnPr
           }}
           infinite
           onValueChange={onChange}
-          optionItemHeight={28}
+          optionItemHeight={26}
           options={selected ? options.values : options.withPlaceholder}
           scrollSensitivity={64}
           value={selected}
-          visibleCount={16}
+          visibleCount={120}
         />
       </WheelPickerWrapper>
     </div>
