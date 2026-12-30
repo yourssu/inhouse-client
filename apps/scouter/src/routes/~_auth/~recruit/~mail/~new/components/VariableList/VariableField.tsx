@@ -60,11 +60,9 @@ export const VariableField = ({
         </Fieldset>
       );
     case 'DATETIME':
-    case 'TIME': {
-      const Field = variable.type === 'DATETIME' ? DateTimeField : TimeField;
       return (
         <Fieldset label={variable.name}>
-          <Field
+          <DateTimeField
             disabled={disabled}
             label={variable.name}
             onChange={(next) => setVariableValue(variableKey, next)}
@@ -72,7 +70,6 @@ export const VariableField = ({
           />
         </Fieldset>
       );
-    }
     case 'LINK': {
       const linkValue = isLinkValue(value) ? value : {};
       return (
@@ -129,6 +126,17 @@ export const VariableField = ({
           value={typeof value === 'string' ? value : ''}
           variant="outline"
         />
+      );
+    case 'TIME':
+      return (
+        <Fieldset label={variable.name}>
+          <TimeField
+            disabled={disabled}
+            label={variable.name}
+            onChange={(next) => setVariableValue(variableKey, next)}
+            value={selectedDate}
+          />
+        </Fieldset>
       );
     default:
       return null;
