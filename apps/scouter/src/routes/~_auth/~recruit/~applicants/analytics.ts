@@ -23,8 +23,6 @@ type ApplicantFilterProperties = {
 };
 
 export interface ApplicantsAnalyticsEventProperties {
-  /** 지원자 행의 액션 메뉴를 열었을 때 발생해요. */
-  applicant_action_menu_open: ApplicantAnalyticsProperties;
   /** 지원자 목록의 파트·학기·검색 필터 상태가 변경됐을 때 발생해요. */
   applicant_filter_changed: ApplicantFilterProperties;
   /** 지원자 목록의 탭이 실제로 변경됐을 때 발생해요. */
@@ -35,12 +33,16 @@ export interface ApplicantsAnalyticsEventProperties {
   assignment_evaluation_complete: ApplicantAnalyticsProperties & {
     evaluation_result: Extract<ApplicantStateType, 'ASSIGNMENT_ACCEPTED' | 'ASSIGNMENT_REJECTED'>;
   };
-  /** 지원자 액션 메뉴에서 평가 기능 진입을 시도했을 때 발생해요. */
+  /** 지원자 행에서 전형 액션 버튼을 눌렀을 때 발생해요. */
   feature_entry_click: ApplicantAnalyticsProperties & {
     access_result: 'allowed' | 'blocked';
-    entry_point: 'applicant_action_menu';
+    entry_point: 'applicant_table';
     target_feature:
-      'assignment_evaluation' | 'document_evaluation' | 'interview_evaluation' | 'questionnaire';
+      | 'assignment_evaluation'
+      | 'document_evaluation'
+      | 'interview_evaluation'
+      | 'interview_session'
+      | 'questionnaire';
   };
 }
 

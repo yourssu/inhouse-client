@@ -1,4 +1,4 @@
-import type { ApplicantStateType } from '@/apis/applicants/schema';
+import type { ApplicantStateType, ApplicantType } from '@/apis/applicants/schema';
 
 export const applicantStateKo = {
   UNDER_REVIEW: '서류 심사 중',
@@ -35,15 +35,19 @@ const questionnaireAccessAllowedStates: readonly ApplicantStateType[] = [
   'FINAL_ACCEPTED',
 ];
 
-// 면접 평가 페이지 진입을 허용하는 지원자 상태예요.
-const interviewEvalAccessAllowedStates: readonly ApplicantStateType[] = [
-  'UNDER_REVIEW',
-  'DOCUMENT_ACCEPTED',
-  'ASSIGNMENT_ACCEPTED',
-  'INTERVIEW_REJECTED',
-  'INCUBATING_REJECTED',
-  'FINAL_ACCEPTED',
-];
+type EvaluationStatus = ApplicantType['documentStatus'] | ApplicantType['interviewStatus'];
+
+// 전형 결과가 결정되면 내 평가는 제출 여부와 관계없이 읽기 전용이에요.
+export const getEvaluationMode = (
+  status: EvaluationStatus,
+  isSubmitted: boolean,
+): 'create' | 'edit' | 'view' => {
+  if (status === 'PASSED' || status === 'FAILED') {
+    return 'view';
+  }
+
+  return isSubmitted ? 'edit' : 'create';
+};
 
 export const isDocumentEvalActionAllowed = (state: ApplicantStateType): boolean =>
   documentEvalActionAllowedStates.includes(state);
@@ -53,6 +57,3 @@ export const isAssignmentEvalAccessAllowed = (state: ApplicantStateType): boolea
 
 export const isQuestionnaireAccessAllowed = (state: ApplicantStateType): boolean =>
   questionnaireAccessAllowedStates.includes(state);
-
-export const isInterviewEvalAccessAllowed = (state: ApplicantStateType): boolean =>
-  interviewEvalAccessAllowedStates.includes(state);

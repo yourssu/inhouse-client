@@ -5,7 +5,7 @@ import { objectKeys, objectValues } from '@yourssu-inhouse/inhouse-utils/object'
 import { Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
 import clsx from 'clsx';
-import { assert, compact, invert } from 'es-toolkit';
+import { assert, clamp, compact, invert } from 'es-toolkit';
 import { startTransition } from 'react';
 
 import { applicantsOption } from '@/apis/applicants/query';
@@ -13,6 +13,7 @@ import { partsOption } from '@/apis/parts/query';
 import { usePaginatedItems } from '@/hooks/usePaginatedItems';
 import { useSearchState } from '@/hooks/useSearchState';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
+import { ApplicantActionButton } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantActionButton';
 import {
   type ApplicantTabNameType,
   applicantTabs,
@@ -65,13 +66,14 @@ export const ApplicantsTable = ({
     (a, b) => Number(a.isReviewCompleted) - Number(b.isReviewCompleted),
   );
 
+  const pageSize = 10;
   const {
     items: paginatedRows,
     page,
     totalPages,
   } = usePaginatedItems(sortedRows, {
-    currentPage: search.page ?? 1,
-    pageSize: 10,
+    currentPage: clamp(search.page ?? 1, 1, Math.max(1, Math.ceil(sortedRows.length / pageSize))),
+    pageSize,
   });
 
   const onPartFilterChange = (v: PartNameKoType) => {
@@ -152,7 +154,15 @@ export const ApplicantsTable = ({
                   {statusLabels[reviewStatus]}
                 </span>
               </Table.Cell>
-              <Table.Cell />
+              <Table.Cell>
+                <ApplicantActionButton
+                  applicant={applicant}
+                  hasAssignment={parts.some(
+                    (part) => part.partId === applicant.partId && part.hasAssignment,
+                  )}
+                  recruitmentStep={tab}
+                />
+              </Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>
@@ -164,13 +174,15 @@ export const ApplicantsTable = ({
           title="검색된 지원자가 없어요"
         />
       )}
-      <div className="flex w-full justify-end">
-        <Pagination
-          currentPage={page}
-          onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
-          totalPages={totalPages}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="flex w-full justify-end">
+          <Pagination
+            currentPage={page}
+            onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}
+            totalPages={totalPages}
+          />
+        </div>
+      )}
     </>
   );
 };
