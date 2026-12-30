@@ -86,6 +86,8 @@ const MailContent = ({
     const map = {
       APPLICANT: '사람',
       DATE: '날짜',
+      TIME: '시간',
+      DATETIME: '날짜 및 시간',
       LINK: '링크',
       PERSON: '사람',
       TEXT: '텍스트',

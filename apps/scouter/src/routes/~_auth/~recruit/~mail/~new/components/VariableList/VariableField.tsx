@@ -11,6 +11,9 @@ import type { VariableItem } from '@/components/TemplateEditorDialog/type';
 import { useVariableContext } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/context';
 import { isLinkValue } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/type';
 
+import { DateTimeField } from './DateTimeField';
+import { TimeField } from './TimeField';
+
 interface VariableFieldProps {
   disabled?: boolean;
   memberNames: string[];
@@ -25,7 +28,8 @@ export const VariableField = ({
   variableKey,
 }: VariableFieldProps) => {
   const { variableValues, setVariableValue } = useVariableContext();
-  const value = variableValues[variableKey] ?? undefined;
+  const value = variableValues[variableKey];
+  const selectedDate = value instanceof Date ? value : undefined;
 
   switch (variable.type) {
     case 'APPLICANT':
@@ -50,8 +54,19 @@ export const VariableField = ({
             disabled={disabled}
             onChange={(date) => setVariableValue(variableKey, date)}
             size="lg"
-            value={value instanceof Date ? value : null}
+            value={selectedDate}
             variant="outline"
+          />
+        </Fieldset>
+      );
+    case 'DATETIME':
+      return (
+        <Fieldset label={variable.name}>
+          <DateTimeField
+            disabled={disabled}
+            label={variable.name}
+            onChange={(next) => setVariableValue(variableKey, next)}
+            value={selectedDate}
           />
         </Fieldset>
       );
@@ -111,6 +126,17 @@ export const VariableField = ({
           value={typeof value === 'string' ? value : ''}
           variant="outline"
         />
+      );
+    case 'TIME':
+      return (
+        <Fieldset label={variable.name}>
+          <TimeField
+            disabled={disabled}
+            label={variable.name}
+            onChange={(next) => setVariableValue(variableKey, next)}
+            value={selectedDate}
+          />
+        </Fieldset>
       );
     default:
       return null;
