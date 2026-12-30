@@ -1,12 +1,13 @@
 import { useSuspenseQueries } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { PageLayout } from '@yourssu-inhouse/exterior/layout';
 import { objectKeys } from '@yourssu-inhouse/inhouse-utils/object';
-import { ChipTabPrimitive } from '@yourssu-inhouse/interior';
+import { Button, ChipTabPrimitive } from '@yourssu-inhouse/interior';
 import { InlineButton } from '@yourssu-inhouse/interior';
 import { SearchField } from '@yourssu-inhouse/interior';
 import { Table } from '@yourssu-inhouse/interior';
 import { Suspense, useCallback, useState } from 'react';
+import { MdOutlineEditNote } from 'react-icons/md';
 import { z } from 'zod/v4';
 
 import type {
@@ -28,6 +29,7 @@ import { formatRecruitingSemester } from '@/utils/semester';
 const applicantTabNamesEn = objectKeys(applicantTabs);
 
 const RouteComponent = () => {
+  const navigate = useNavigate();
   const [search, setSearch] = useSearchState({ from: '/_auth/recruit/applicants/' });
   const [keyword, setKeyword] = useState<string>(search.search ?? '');
 
@@ -114,6 +116,30 @@ const RouteComponent = () => {
                 >
                   필터 제거하기
                 </InlineButton>
+              )}
+              {search.t === 'document' && (
+                <Button
+                  className="ml-auto h-10"
+                  left={<MdOutlineEditNote size={14} />}
+                  onClick={() => navigate({ to: '/recruit/applicants/document-rubrics' })}
+                  size="md"
+                  type="button"
+                  variant="secondary"
+                >
+                  문항 설정
+                </Button>
+              )}
+              {search.t === 'interview' && (
+                <Button
+                  className="ml-auto h-10"
+                  left={<MdOutlineEditNote size={14} />}
+                  onClick={() => navigate({ to: '/recruit/applicants/common-questions' })}
+                  size="md"
+                  type="button"
+                  variant="secondary"
+                >
+                  공통 질문 설계
+                </Button>
               )}
             </div>
             <Suspense fallback={<Table.Skeleton count={10} />}>
