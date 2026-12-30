@@ -53,12 +53,12 @@ export const ApplicantsTable = ({
   const applicantRows = applicants.flatMap((applicant) => {
     const reviewStatus = getStatus(applicant);
     const isFilteredOut =
-      reviewStatus === null || (search.status && reviewStatus.value !== search.status);
+      reviewStatus === null || (search.status && reviewStatus !== search.status);
     if (isFilteredOut) {
       return [];
     }
 
-    const isReviewCompleted = reviewStatus.value === 'PASSED' || reviewStatus.value === 'FAILED';
+    const isReviewCompleted = reviewStatus === 'PASSED' || reviewStatus === 'FAILED';
     return [{ applicant, isReviewCompleted, reviewStatus }];
   });
   const sortedRows = applicantRows.toSorted(
@@ -149,7 +149,7 @@ export const ApplicantsTable = ({
               <Table.Cell>
                 <span className="flex items-center gap-1.5 font-medium">
                   {!isReviewCompleted && <span className="bg-violet300 size-1.5 rounded-full" />}
-                  {reviewStatus.label}
+                  {statusLabels[reviewStatus]}
                 </span>
               </Table.Cell>
               <Table.Cell />

@@ -27,7 +27,7 @@ const incubatingStatusLabels = {
 } satisfies Record<NonNullable<ApplicantType['incubatingStatus']>, string>;
 
 interface ApplicantTab {
-  getStatus: (applicant: ApplicantType) => null | { label: string; value: ApplicantTabStatusType };
+  getStatus: (applicant: ApplicantType) => ApplicantTabStatusType | null;
   name: string;
   statusLabels: Partial<Record<ApplicantTabStatusType, string>>;
 }
@@ -38,38 +38,22 @@ export const applicantTabs: Record<
 > = {
   document: {
     name: '서류',
-    getStatus: ({ documentStatus }) =>
-      documentStatus && {
-        label: documentStatusLabels[documentStatus],
-        value: documentStatus,
-      },
+    getStatus: ({ documentStatus }) => documentStatus,
     statusLabels: documentStatusLabels,
   },
   assignment: {
     name: '과제',
-    getStatus: ({ assignmentStatus }) =>
-      assignmentStatus && {
-        label: assignmentStatusLabels[assignmentStatus],
-        value: assignmentStatus,
-      },
+    getStatus: ({ assignmentStatus }) => assignmentStatus,
     statusLabels: assignmentStatusLabels,
   },
   interview: {
     name: '면접',
-    getStatus: ({ interviewStatus }) =>
-      interviewStatus && {
-        label: interviewStatusLabels[interviewStatus],
-        value: interviewStatus,
-      },
+    getStatus: ({ interviewStatus }) => interviewStatus,
     statusLabels: interviewStatusLabels,
   },
   incubating: {
     name: '인큐베이팅',
-    getStatus: ({ incubatingStatus }) =>
-      incubatingStatus && {
-        label: incubatingStatusLabels[incubatingStatus],
-        value: incubatingStatus,
-      },
+    getStatus: ({ incubatingStatus }) => incubatingStatus,
     statusLabels: incubatingStatusLabels,
   },
 };
