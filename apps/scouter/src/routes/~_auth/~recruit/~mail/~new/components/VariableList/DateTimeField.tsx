@@ -13,7 +13,7 @@ interface DateTimeDraft {
   time?: Date;
 }
 
-export const DateTimeField = ({ value, onChange, ...props }: TimeFieldProps) => {
+export const DateTimeField = ({ label, disabled, value, onChange }: TimeFieldProps) => {
   // 날짜와 시간이 모두 있어야 폼에 저장한다. 한쪽만 입력한 값은 이 필드에서만 보관한다.
   const [draft, setDraft] = useState<DateTimeDraft>({});
   const day = value ? getCalendarDay(value) : draft.day;
@@ -35,13 +35,18 @@ export const DateTimeField = ({ value, onChange, ...props }: TimeFieldProps) => 
     <div className="flex min-w-0 flex-col gap-2">
       <DatePicker
         className="w-full"
-        disabled={props.disabled}
+        disabled={disabled}
         onChange={(day) => handleChange({ day, time })}
         size="lg"
         value={day ?? null}
         variant="outline"
       />
-      <TimeField {...props} onChange={(time) => handleChange({ day, time })} value={time} />
+      <TimeField
+        disabled={disabled}
+        label={label}
+        onChange={(time) => handleChange({ day, time })}
+        value={time}
+      />
     </div>
   );
 };
