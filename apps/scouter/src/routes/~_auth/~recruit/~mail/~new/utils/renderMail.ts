@@ -7,7 +7,10 @@ import {
   formatMailDateTime,
   formatMailTime,
 } from '@/components/TemplateEditorDialog/utils/mailTime';
-import { parseBodyHtml } from '@/components/TemplateEditorDialog/utils/variable';
+import {
+  isInterviewVariable,
+  parseBodyHtml,
+} from '@/components/TemplateEditorDialog/utils/variable';
 import {
   isLinkValue,
   type VariableValueType,
@@ -30,7 +33,7 @@ const getVariableValue = (
   if (variable.type === 'PARTNAME') {
     return options.partName;
   }
-  if (variable.type === 'INTERVIEW_TIME' || variable.type === 'INTERVIEW_LOCATION') {
+  if (isInterviewVariable(variable.type)) {
     return options.interview?.[variable.type];
   }
 

@@ -25,6 +25,7 @@ import { partsOption } from '@/apis/parts/query';
 import { interviewSchedulesOption } from '@/apis/schedule/query';
 import { semestersNowOption } from '@/apis/semesters/query';
 import { useTemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
+import { isInterviewVariable } from '@/components/TemplateEditorDialog/utils/variable';
 import { useSearchState } from '@/hooks/useSearchState';
 import { MailEditPaper } from '@/routes/~_auth/~recruit/~mail/~new/components/MailEditPaper';
 import { MailPreview } from '@/routes/~_auth/~recruit/~mail/~new/components/MailPreview';
@@ -42,9 +43,6 @@ import { useMailValidation } from '@/routes/~_auth/~recruit/~mail/~new/hooks/use
 import { getInterviewValues } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 import { MailAnalyticsContext, useMailAnalytics } from '@/routes/~_auth/~recruit/~mail/analytics';
 import { useLoadTemplate } from '@/routes/~_auth/~recruit/~mail/hooks/useLoadTemplate';
-
-const isInterviewVariable = (type: VariableTypeName) =>
-  type === 'INTERVIEW_TIME' || type === 'INTERVIEW_LOCATION';
 
 const MailContent = ({
   initialTemplate,
