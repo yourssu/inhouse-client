@@ -54,7 +54,7 @@ export const VariableField = ({
             disabled={disabled}
             onChange={(date) => setVariableValue(variableKey, date)}
             size="lg"
-            value={selectedDate ?? null}
+            value={selectedDate}
             variant="outline"
           />
         </Fieldset>
