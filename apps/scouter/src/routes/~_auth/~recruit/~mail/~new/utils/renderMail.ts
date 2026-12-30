@@ -1,15 +1,23 @@
 import { format } from 'date-fns';
 
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
+import type { InterviewValues } from '@/routes/~_auth/~recruit/~mail/~new/utils/interviewVariable';
 
-import { formatMailTime, getCalendarDay } from '@/components/TemplateEditorDialog/utils/mailTime';
-import { parseBodyHtml } from '@/components/TemplateEditorDialog/utils/variable';
+import {
+  formatMailDateTime,
+  formatMailTime,
+} from '@/components/TemplateEditorDialog/utils/mailTime';
+import {
+  isInterviewVariable,
+  parseBodyHtml,
+} from '@/components/TemplateEditorDialog/utils/variable';
 import {
   isLinkValue,
   type VariableValueType,
 } from '@/routes/~_auth/~recruit/~mail/~new/components/VariableList/type';
 
 interface RenderOptions {
+  interview?: InterviewValues | null;
   partName?: string;
   recipientName?: string;
 }
@@ -25,6 +33,9 @@ const getVariableValue = (
   if (variable.type === 'PARTNAME') {
     return options.partName;
   }
+  if (isInterviewVariable(variable.type)) {
+    return options.interview?.[variable.type];
+  }
 
   const key =
     variable.isDifferentPerPerson && options.recipientName
@@ -38,7 +49,7 @@ const getVariableValue = (
     return formatMailTime(value);
   }
   if (variable.type === 'DATETIME') {
-    return `${format(getCalendarDay(value), 'yyyy년 MM월 dd일')} ${formatMailTime(value)}`;
+    return formatMailDateTime(value);
   }
   return format(value, 'yyyy년 MM월 dd일');
 };

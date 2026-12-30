@@ -1,8 +1,11 @@
 import type { DetailVariable, VariableTypeName } from '@/apis/mails/schema';
 import type { VariableItem } from '@/components/TemplateEditorDialog/type';
 
+export const isInterviewVariable = (type: VariableTypeName) =>
+  type === 'INTERVIEW_TIME' || type === 'INTERVIEW_LOCATION';
+
 export const isDefaultVariable = (type: VariableTypeName) =>
-  type === 'APPLICANT' || type === 'PARTNAME';
+  type === 'APPLICANT' || type === 'PARTNAME' || isInterviewVariable(type);
 
 export const toVariable = (detail: DetailVariable): VariableItem => ({
   id: detail.key.replace('var-', ''),
