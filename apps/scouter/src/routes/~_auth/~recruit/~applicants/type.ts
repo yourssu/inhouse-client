@@ -5,7 +5,7 @@ const documentStatusLabels = {
   IN_PROGRESS: '심사 중',
   PASSED: '서류 합격',
   FAILED: '서류 불합격',
-} satisfies Record<ApplicantType['documentStatus'], string>;
+} satisfies Record<NonNullable<ApplicantType['documentStatus']>, string>;
 
 const assignmentStatusLabels = {
   PENDING: '심사 대기',
@@ -34,7 +34,7 @@ interface ApplicantTab {
 export const applicantTabs = {
   document: {
     name: '서류',
-    getStatus: ({ documentStatus }) => documentStatusLabels[documentStatus],
+    getStatus: ({ documentStatus }) => documentStatus && documentStatusLabels[documentStatus],
   },
   assignment: {
     name: '과제',

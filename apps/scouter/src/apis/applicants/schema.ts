@@ -25,12 +25,12 @@ export const ApplicantSchema = z.object({
   part: PartNameSchema, // 파트
   name: z.string(), // 이름
   state: ApplicantStateSchema, // 상태
-  documentStatus: z.enum(['WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']),
+  documentStatus: z.enum(['WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']).nullable(),
   assignmentStatus: z.enum(['PENDING', 'PASSED', 'FAILED']).nullable(),
   interviewStatus: z.enum(['BEFORE', 'WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']).nullable(),
   incubatingStatus: z.enum(['IN_PROGRESS', 'FAILED']).nullable(),
-  myDocumentEvaluationStatus: MyEvaluationStatusSchema,
-  myInterviewEvaluationStatus: MyEvaluationStatusSchema,
+  myDocumentEvaluationStatus: MyEvaluationStatusSchema.nullable(),
+  myInterviewEvaluationStatus: MyEvaluationStatusSchema.nullable(),
   interviewQuestionnaireReady: z.boolean(),
   applicationDate: z.iso.date(), // 지원 날짜
   applicationSemester: z.string().regex(/^\d{4}-[12]$/), // 지원 리쿠르팅 학기
