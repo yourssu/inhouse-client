@@ -1,5 +1,6 @@
 import { Button } from '@yourssu-inhouse/interior';
 import { Tab } from '@yourssu-inhouse/interior';
+import { useState } from 'react';
 
 import type { VariableTypeName } from '@/apis/mails/schema';
 import type { TemplateFormData } from '@/components/TemplateEditorDialog/hooks/useTemplateFormData';
@@ -33,11 +34,14 @@ export const MailPreviewPaper = ({
 }: MailPreviewPaperProps) => {
   const { variableValues, getInterview } = useVariableContext();
   const { mailSelection } = useMailSelectionContext();
+  const [selectedTab, setSelectedTab] = useState(applicantNames[0]);
+  const activeTab = applicantNames.includes(selectedTab) ? selectedTab : applicantNames[0];
 
   return (
     <Paper className="min-h-0 flex-[1_1_0] flex-col p-6 pt-3.5">
       <Tab
         className="min-h-0 flex-1"
+        onTabChange={setSelectedTab}
         right={
           <Button
             loading={loadTemplateLoading}
@@ -49,6 +53,7 @@ export const MailPreviewPaper = ({
           </Button>
         }
         tabs={applicantNames}
+        value={activeTab}
       >
         {({ tab }) => {
           const interview = getInterview(tab);
