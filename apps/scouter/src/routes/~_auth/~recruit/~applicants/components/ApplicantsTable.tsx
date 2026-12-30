@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Lottie } from '@toss/lottie';
 import { useDelayedValue } from '@yourssu-inhouse/inhouse-react/hooks';
-import { objectValues } from '@yourssu-inhouse/inhouse-utils/object';
-import { Badge, Pagination, Result, Table } from '@yourssu-inhouse/interior';
+import { objectKeys, objectValues } from '@yourssu-inhouse/inhouse-utils/object';
+import { Pagination, Result, Table } from '@yourssu-inhouse/interior';
 import { lotties } from '@yourssu-inhouse/resources';
-import { assert, invert } from 'es-toolkit';
+import clsx from 'clsx';
+import { assert, compact, invert } from 'es-toolkit';
 import { startTransition } from 'react';
 
 import { applicantsOption } from '@/apis/applicants/query';
@@ -12,7 +13,6 @@ import { partsOption } from '@/apis/parts/query';
 import { usePaginatedItems } from '@/hooks/usePaginatedItems';
 import { useSearchState } from '@/hooks/useSearchState';
 import { useApplicantsAnalytics } from '@/routes/~_auth/~recruit/~applicants/analytics';
-import { ApplicantActionMenu } from '@/routes/~_auth/~recruit/~applicants/components/ApplicantActionMenu';
 import {
   type ApplicantTabNameType,
   applicantTabs,
@@ -47,16 +47,29 @@ export const ApplicantsTable = ({
     }),
   );
 
+  const isInterviewTab = tab === 'interview';
+  const { getStatus, statusLabels } = applicantTabs[tab];
+
   const applicantRows = applicants.flatMap((applicant) => {
-    const reviewStatus = applicantTabs[tab].getStatus(applicant);
-    return reviewStatus === null ? [] : [{ applicant, reviewStatus }];
+    const reviewStatus = getStatus(applicant);
+    const isFilteredOut =
+      reviewStatus === null || (search.status && reviewStatus !== search.status);
+    if (isFilteredOut) {
+      return [];
+    }
+
+    const isReviewCompleted = reviewStatus === 'PASSED' || reviewStatus === 'FAILED';
+    return [{ applicant, isReviewCompleted, reviewStatus }];
   });
+  const sortedRows = applicantRows.toSorted(
+    (a, b) => Number(a.isReviewCompleted) - Number(b.isReviewCompleted),
+  );
 
   const {
     items: paginatedRows,
     page,
     totalPages,
-  } = usePaginatedItems(applicantRows, {
+  } = usePaginatedItems(sortedRows, {
     currentPage: search.page ?? 1,
     pageSize: 10,
   });
@@ -81,53 +94,67 @@ export const ApplicantsTable = ({
     });
   };
 
+  const onStatusFilterChange = (label: string) => {
+    const status = objectKeys(statusLabels).find((key) => statusLabels[key] === label);
+
+    startTransition(() => {
+      setSearch((prev) => ({ ...prev, status, page: undefined }));
+    });
+  };
+
   return (
     <>
-      <Table className="px-3 pb-4" rowCount={paginatedRows.length}>
+      <Table
+        className="[&_th]:border-grey100 [&_td]:px-3 [&_th]:border-b [&_th]:px-3 [&_th]:font-medium"
+        rowCount={paginatedRows.length}
+      >
         <Table.Head>
-          <Table.Th align="left">{`지원자 목록 · ${applicantRows.length}명`}</Table.Th>
+          <Table.Th
+            align="left"
+            className="grow-2"
+          >{`지원자 목록 · ${applicantRows.length}명`}</Table.Th>
           <Table.ThSelect
             items={objectValues(partNameKo)}
             onValueChange={onPartFilterChange}
             placeholder="지원 파트"
             value={part && partNameKo[part.partName]}
           />
-          <Table.Th>학번</Table.Th>
           <Table.Th className="min-w-50">학과</Table.Th>
           <Table.Th>현재 학기</Table.Th>
-          <Table.Th>출생년도</Table.Th>
-          <Table.Th>심사 상태</Table.Th>
-          <Table.Th className="w-12 min-w-12 flex-none">
-            <span className="sr-only">지원자 액션</span>
-          </Table.Th>
+          {isInterviewTab && <Table.Th>면접 일정</Table.Th>}
+          <Table.ThSelect
+            items={compact(objectValues(statusLabels))}
+            onValueChange={onStatusFilterChange}
+            placeholder="심사 상태"
+            value={search.status && statusLabels[search.status]}
+          />
+          <Table.Th>평가</Table.Th>
         </Table.Head>
         <Table.Body>
-          {paginatedRows.map(({ applicant, reviewStatus }) => {
-            const hasAssignment = parts.some(
-              (part) => part.partId === applicant.partId && part.hasAssignment,
-            );
-
-            return (
-              <Table.Row key={applicant.applicantId}>
-                <Table.Cell align="left" className="text-neutral font-medium">
-                  <span className="shrink-0">{applicant.name}</span>
-                </Table.Cell>
-                <Table.Cell>{partNameKo[applicant.part]}</Table.Cell>
-                <Table.Cell>{applicant.studentId}</Table.Cell>
-                <Table.Cell className="min-w-50">{applicant.department}</Table.Cell>
-                <Table.Cell>{formatSemester(applicant.academicSemester)}</Table.Cell>
-                <Table.Cell>{applicant.age}</Table.Cell>
-                <Table.Cell>
-                  <Badge color="violet" size="sm">
-                    {reviewStatus}
-                  </Badge>
-                </Table.Cell>
-                <Table.Cell className="w-12 min-w-12 flex-none">
-                  <ApplicantActionMenu applicant={applicant} hasAssignment={hasAssignment} />
-                </Table.Cell>
-              </Table.Row>
-            );
-          })}
+          {paginatedRows.map(({ applicant, isReviewCompleted, reviewStatus }) => (
+            <Table.Row
+              className={clsx(
+                'border-grey100 rounded-none border-b',
+                isReviewCompleted ? 'bg-tableBackground' : 'bg-transparent',
+              )}
+              key={applicant.applicantId}
+            >
+              <Table.Cell align="left" className="text-neutral grow-2 font-medium">
+                <span className="shrink-0">{applicant.name}</span>
+              </Table.Cell>
+              <Table.Cell>{partNameKo[applicant.part]}</Table.Cell>
+              <Table.Cell className="min-w-50">{applicant.department}</Table.Cell>
+              <Table.Cell>{formatSemester(applicant.academicSemester)}</Table.Cell>
+              {isInterviewTab && <Table.Cell />}
+              <Table.Cell>
+                <span className="flex items-center gap-1.5 font-medium">
+                  {!isReviewCompleted && <span className="bg-violet300 size-1.5 rounded-full" />}
+                  {statusLabels[reviewStatus]}
+                </span>
+              </Table.Cell>
+              <Table.Cell />
+            </Table.Row>
+          ))}
         </Table.Body>
       </Table>
       {paginatedRows.length === 0 && (
@@ -137,7 +164,7 @@ export const ApplicantsTable = ({
           title="검색된 지원자가 없어요"
         />
       )}
-      <div className="mt-5 flex w-full justify-end">
+      <div className="flex w-full justify-end">
         <Pagination
           currentPage={page}
           onPageChange={(nextPage) => setSearch((prev) => ({ ...prev, page: nextPage }))}

@@ -22,7 +22,7 @@ export const PageContent = ({
     <div className="flex min-h-0 min-w-0 flex-[1_1_0] md:min-h-screen">
       <div
         className={cn(
-          'flex min-w-0 flex-[1_1_0] flex-col px-4 py-6 md:px-13 md:py-9',
+          'flex min-w-0 flex-[1_1_0] flex-col px-4 py-6 md:px-8 md:py-9',
           maxWidth !== 'full' && 'mx-auto',
           className,
         )}

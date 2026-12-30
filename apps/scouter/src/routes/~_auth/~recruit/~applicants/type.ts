@@ -1,4 +1,4 @@
-import type { ApplicantType } from '@/apis/applicants/schema';
+import type { ApplicantTabStatusType, ApplicantType } from '@/apis/applicants/schema';
 
 const documentStatusLabels = {
   WAITING: '심사 대기',
@@ -27,29 +27,35 @@ const incubatingStatusLabels = {
 } satisfies Record<NonNullable<ApplicantType['incubatingStatus']>, string>;
 
 interface ApplicantTab {
-  getStatus: (applicant: ApplicantType) => null | string;
+  getStatus: (applicant: ApplicantType) => ApplicantTabStatusType | null;
   name: string;
+  statusLabels: Partial<Record<ApplicantTabStatusType, string>>;
 }
 
-export const applicantTabs = {
+export const applicantTabs: Record<
+  'assignment' | 'document' | 'incubating' | 'interview',
+  ApplicantTab
+> = {
   document: {
     name: '서류',
-    getStatus: ({ documentStatus }) => documentStatus && documentStatusLabels[documentStatus],
+    getStatus: ({ documentStatus }) => documentStatus,
+    statusLabels: documentStatusLabels,
   },
   assignment: {
     name: '과제',
-    getStatus: ({ assignmentStatus }) =>
-      assignmentStatus && assignmentStatusLabels[assignmentStatus],
+    getStatus: ({ assignmentStatus }) => assignmentStatus,
+    statusLabels: assignmentStatusLabels,
   },
   interview: {
     name: '면접',
-    getStatus: ({ interviewStatus }) => interviewStatus && interviewStatusLabels[interviewStatus],
+    getStatus: ({ interviewStatus }) => interviewStatus,
+    statusLabels: interviewStatusLabels,
   },
   incubating: {
     name: '인큐베이팅',
-    getStatus: ({ incubatingStatus }) =>
-      incubatingStatus && incubatingStatusLabels[incubatingStatus],
+    getStatus: ({ incubatingStatus }) => incubatingStatus,
+    statusLabels: incubatingStatusLabels,
   },
-} as const satisfies Record<string, ApplicantTab>;
+};
 
 export type ApplicantTabNameType = keyof typeof applicantTabs;

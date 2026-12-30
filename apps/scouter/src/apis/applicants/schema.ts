@@ -16,6 +16,18 @@ export const applicantStates = [
 
 export const ApplicantStateSchema = z.enum(applicantStates);
 
+const DocumentStatusSchema = z.enum(['WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']);
+const AssignmentStatusSchema = z.enum(['PENDING', 'PASSED', 'FAILED']);
+const InterviewStatusSchema = z.enum(['BEFORE', 'WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']);
+const IncubatingStatusSchema = z.enum(['IN_PROGRESS', 'FAILED']);
+
+export const ApplicantTabStatusSchema = z.union([
+  DocumentStatusSchema,
+  AssignmentStatusSchema,
+  InterviewStatusSchema,
+  IncubatingStatusSchema,
+]);
+
 const MyEvaluationStatusSchema = z.enum(['SUBMITTED', 'NOT_SUBMITTED']);
 
 export const ApplicantSchema = z.object({
@@ -25,10 +37,10 @@ export const ApplicantSchema = z.object({
   part: PartNameSchema, // 파트
   name: z.string(), // 이름
   state: ApplicantStateSchema, // 상태
-  documentStatus: z.enum(['WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']).nullable(),
-  assignmentStatus: z.enum(['PENDING', 'PASSED', 'FAILED']).nullable(),
-  interviewStatus: z.enum(['BEFORE', 'WAITING', 'IN_PROGRESS', 'PASSED', 'FAILED']).nullable(),
-  incubatingStatus: z.enum(['IN_PROGRESS', 'FAILED']).nullable(),
+  documentStatus: DocumentStatusSchema.nullable(),
+  assignmentStatus: AssignmentStatusSchema.nullable(),
+  interviewStatus: InterviewStatusSchema.nullable(),
+  incubatingStatus: IncubatingStatusSchema.nullable(),
   myDocumentEvaluationStatus: MyEvaluationStatusSchema.nullable(),
   myInterviewEvaluationStatus: MyEvaluationStatusSchema.nullable(),
   interviewQuestionnaireReady: z.boolean(),
@@ -81,6 +93,7 @@ export const UpdateApplicantRequestSchema = CreateApplicantRequestSchema.partial
 
 export type ApplicantType = z.infer<typeof ApplicantSchema>;
 export type ApplicantStateType = z.infer<typeof ApplicantStateSchema>;
+export type ApplicantTabStatusType = z.infer<typeof ApplicantTabStatusSchema>;
 export type LastApplicantSyncTimeType = z.infer<typeof LastApplicantSyncTimeSchema>;
 export type ApplicantAnswerSectionType = z.infer<typeof ApplicantDocumentAnswerSectionSchema>;
 export type ApplicantDocumentAnswersType = z.infer<typeof ApplicantDocumentAnswersSchema>;
