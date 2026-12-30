@@ -104,7 +104,9 @@ const MailContent = ({
 
   const handleVariableClick = (type: VariableTypeName) => {
     if (isInterviewVariable(type)) {
-      showInterviewError?.();
+      if (interviewError) {
+        toast.error(interviewError);
+      }
       return;
     }
 
@@ -129,9 +131,12 @@ const MailContent = ({
     variableValues,
   });
 
-  const showInterviewError = interviewError ? () => toast.error(interviewError) : undefined;
-
   const handleTestSend = async () => {
+    if (interviewError) {
+      toast.error(interviewError);
+      return;
+    }
+
     overlay.open(({ isOpen, close }) => (
       <MailAnalyticsContext.Provider value={trackMailEvent}>
         <TestMailDialog
@@ -148,6 +153,11 @@ const MailContent = ({
   };
 
   const handleSend = async () => {
+    if (interviewError) {
+      toast.error(interviewError);
+      return;
+    }
+
     overlay.open(({ isOpen, close }) => (
       <MailAnalyticsContext.Provider value={trackMailEvent}>
         <SendMailDialog
@@ -174,18 +184,13 @@ const MailContent = ({
             <div className="flex gap-2">
               <Button
                 disabled={isSendDisabled}
-                onClick={showInterviewError ?? handleTestSend}
+                onClick={handleTestSend}
                 size="lg"
                 variant="subPrimary"
               >
                 테스트 발송하기
               </Button>
-              <Button
-                disabled={isSendDisabled}
-                onClick={showInterviewError ?? handleSend}
-                size="lg"
-                variant="primary"
-              >
+              <Button disabled={isSendDisabled} onClick={handleSend} size="lg" variant="primary">
                 발송하기
               </Button>
             </div>
