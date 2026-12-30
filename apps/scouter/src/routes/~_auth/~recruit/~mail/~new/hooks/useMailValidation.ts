@@ -12,7 +12,7 @@ import {
 interface UseMailValidationProps {
   formData: TemplateFormData;
   receivers: ApplicantType[];
-  schedules?: Pick<UseQueryResult<InterviewsByApplicant>, 'data' | 'status'>;
+  schedules?: Pick<UseQueryResult<InterviewsByApplicant>, 'data' | 'isFetching' | 'status'>;
   variableValues: Record<string, VariableValueType>;
 }
 
@@ -56,6 +56,7 @@ export const useMailValidation = ({
   const interviewError = getInterviewError(schedules, receivers);
   const isSendDisabled =
     schedules?.status === 'pending' ||
+    schedules?.isFetching ||
     receivers.length === 0 ||
     isSubjectEmpty ||
     isContentEmpty ||
